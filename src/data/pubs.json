@@ -112,28 +112,6 @@
     }
   },
   {
-    "id": "john-snow",
-    "name": "The John Snow",
-    "address": "39 Broadwick St, London W1F 9QJ",
-    "lat": 51.5132652,
-    "lng": -0.1366035,
-    "hours": {
-      "mon": "12:00-23:00",
-      "tue": "12:00-23:00",
-      "wed": "12:00-23:00",
-      "thu": "12:00-23:00",
-      "fri": "12:00-23:00",
-      "sat": "11:00-23:00",
-      "sun": "12:00-22:30"
-    },
-    "photo": {
-      "src": "/pubs/john-snow.jpg",
-      "credit": "No Swan So Fine",
-      "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:John_Snow_pub,_Broadwick_Street,_Soho,_January_2022.jpg"
-    }
-  },
-  {
     "id": "red-lion",
     "name": "The Red Lion",
     "address": "14 Kingly St, London W1B 5PR",
@@ -156,33 +134,33 @@
     }
   },
   {
-    "id": "cock-tavern",
-    "name": "The Cock Tavern",
-    "address": "27 Great Portland St, London W1W 8QE",
-    "lat": 51.516769,
-    "lng": -0.1413796,
+    "id": "john-snow",
+    "name": "The John Snow",
+    "address": "39 Broadwick St, London W1F 9QJ",
+    "lat": 51.5132652,
+    "lng": -0.1366035,
     "hours": {
       "mon": "12:00-23:00",
       "tue": "12:00-23:00",
       "wed": "12:00-23:00",
       "thu": "12:00-23:00",
       "fri": "12:00-23:00",
-      "sat": "12:00-23:00",
+      "sat": "11:00-23:00",
       "sun": "12:00-22:30"
     },
     "photo": {
-      "src": "/pubs/cock-tavern.jpg",
-      "credit": "Steven Brown",
-      "license": "CC BY-SA 2.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Cock_Tavern,_Great_Portland_Street_-_geograph.org.uk_-_7963881.jpg"
+      "src": "/pubs/john-snow.jpg",
+      "credit": "No Swan So Fine",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:John_Snow_pub,_Broadwick_Street,_Soho,_January_2022.jpg"
     }
   },
   {
-    "id": "champion",
-    "name": "The Champion",
-    "address": "12-13 Wells St, London W1T 3PA",
-    "lat": 51.5168459,
-    "lng": -0.137333,
+    "id": "angel",
+    "name": "The Angel",
+    "address": "61 St Giles High St, London WC2H 8LE",
+    "lat": 51.5155128,
+    "lng": -0.1278814,
     "hours": {
       "mon": "12:00-23:00",
       "tue": "12:00-23:00",
@@ -192,12 +170,102 @@
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
     },
-    "note": "Hours are from a listing last updated October 2025.",
+    "note": "Hours are from a listing last updated May 2025.",
     "photo": {
-      "src": "/pubs/champion.jpg",
-      "credit": "Matthias Baas",
+      "src": "/pubs/angel.jpg",
+      "credit": "Roy Katzenberg",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Angel,_St_Giles_High_Street_2023-10-20.jpg"
+    }
+  },
+  {
+    "id": "princess-louise",
+    "name": "The Princess Louise",
+    "address": "208 High Holborn, London WC1V 7EP",
+    "lat": 51.5173491,
+    "lng": -0.121591,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    },
+    "note": "The upstairs bar may be closed at times.",
+    "photo": {
+      "src": "/pubs/princess-louise.jpg",
+      "credit": "David",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Princess_Louise_pub,_High_Holborn_-_London_13_Mar_2013.jpg"
+    }
+  },
+  {
+    "id": "crown",
+    "name": "The Crown",
+    "address": "51 New Oxford St, London WC1A 1BL",
+    "lat": 51.5168989,
+    "lng": -0.1264142,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/crown.jpg",
+      "credit": "Philafrenzy",
       "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Champion_-_Fitzrovia.jpg"
+      "source": "https://commons.wikimedia.org/wiki/File:The_Crown_pub,_New_Oxford_Street.jpg"
+    }
+  },
+  {
+    "id": "bricklayers-arms",
+    "name": "The Bricklayers Arms",
+    "address": "31 Gresse St, London W1T 1QS",
+    "lat": 51.5177954,
+    "lng": -0.1333544,
+    "hours": {
+      "mon": "closed",
+      "tue": "closed",
+      "wed": "17:00-23:00",
+      "thu": "17:00-23:00",
+      "fri": "17:00-23:00",
+      "sat": "15:00-23:00",
+      "sun": "12:00-20:30"
+    },
+    "note": "Reopened after its 2024 closure on reduced hours. These hours are from a July 2025 listing and couldn't be confirmed - check before going.",
+    "photo": {
+      "src": "/pubs/bricklayers-arms.jpg",
+      "credit": "Ewan Munro",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bricklayers_Arms,_Fitzrovia,_W1_10_August_2025.jpg"
+    }
+  },
+  {
+    "id": "fitzroy-tavern",
+    "name": "The Fitzroy Tavern",
+    "address": "16 Charlotte St, London W1T 2LY",
+    "lat": 51.5186551,
+    "lng": -0.1346763,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "11:00-23:00",
+      "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/fitzroy-tavern.jpg",
+      "credit": "Ewan-M",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fitzroy_Tavern,_Fitzrovia,_W1.jpg"
     }
   },
   {
@@ -225,56 +293,11 @@
     }
   },
   {
-    "id": "fitzroy-tavern",
-    "name": "The Fitzroy Tavern",
-    "address": "16 Charlotte St, London W1T 2LY",
-    "lat": 51.5186551,
-    "lng": -0.1346763,
-    "hours": {
-      "mon": "12:00-23:00",
-      "tue": "12:00-23:00",
-      "wed": "12:00-23:00",
-      "thu": "12:00-23:00",
-      "fri": "12:00-23:00",
-      "sat": "11:00-23:00",
-      "sun": "12:00-22:30"
-    },
-    "photo": {
-      "src": "/pubs/fitzroy-tavern.jpg",
-      "credit": "Ewan-M",
-      "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Fitzroy_Tavern,_Fitzrovia,_W1.jpg"
-    }
-  },
-  {
-    "id": "bricklayers-arms",
-    "name": "The Bricklayers Arms",
-    "address": "31 Gresse St, London W1T 1QS",
-    "lat": 51.5177954,
-    "lng": -0.1333544,
-    "hours": {
-      "mon": "closed",
-      "tue": "closed",
-      "wed": "17:00-23:00",
-      "thu": "17:00-23:00",
-      "fri": "17:00-23:00",
-      "sat": "15:00-23:00",
-      "sun": "12:00-20:30"
-    },
-    "note": "Reopened after its 2024 closure on reduced hours. These hours are from a July 2025 listing and couldn't be confirmed - check before going.",
-    "photo": {
-      "src": "/pubs/bricklayers-arms.jpg",
-      "credit": "Ewan Munro",
-      "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Bricklayers_Arms,_Fitzrovia,_W1_10_August_2025.jpg"
-    }
-  },
-  {
-    "id": "angel",
-    "name": "The Angel",
-    "address": "61 St Giles High St, London WC2H 8LE",
-    "lat": 51.5155128,
-    "lng": -0.1278814,
+    "id": "champion",
+    "name": "The Champion",
+    "address": "12-13 Wells St, London W1T 3PA",
+    "lat": 51.5168459,
+    "lng": -0.137333,
     "hours": {
       "mon": "12:00-23:00",
       "tue": "12:00-23:00",
@@ -284,20 +307,20 @@
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
     },
-    "note": "Hours are from a listing last updated May 2025.",
+    "note": "Hours are from a listing last updated October 2025.",
     "photo": {
-      "src": "/pubs/angel.jpg",
-      "credit": "Roy Katzenberg",
-      "license": "CC BY 2.0",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Angel,_St_Giles_High_Street_2023-10-20.jpg"
+      "src": "/pubs/champion.jpg",
+      "credit": "Matthias Baas",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Champion_-_Fitzrovia.jpg"
     }
   },
   {
-    "id": "crown",
-    "name": "The Crown",
-    "address": "51 New Oxford St, London WC1A 1BL",
-    "lat": 51.5168989,
-    "lng": -0.1264142,
+    "id": "cock-tavern",
+    "name": "The Cock Tavern",
+    "address": "27 Great Portland St, London W1W 8QE",
+    "lat": 51.516769,
+    "lng": -0.1413796,
     "hours": {
       "mon": "12:00-23:00",
       "tue": "12:00-23:00",
@@ -308,33 +331,10 @@
       "sun": "12:00-22:30"
     },
     "photo": {
-      "src": "/pubs/crown.jpg",
-      "credit": "Philafrenzy",
-      "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Crown_pub,_New_Oxford_Street.jpg"
-    }
-  },
-  {
-    "id": "princess-louise",
-    "name": "The Princess Louise",
-    "address": "208 High Holborn, London WC1V 7EP",
-    "lat": 51.5173491,
-    "lng": -0.121591,
-    "hours": {
-      "mon": "12:00-23:00",
-      "tue": "12:00-23:00",
-      "wed": "12:00-23:00",
-      "thu": "12:00-23:00",
-      "fri": "12:00-23:00",
-      "sat": "12:00-23:00",
-      "sun": "12:00-22:30"
-    },
-    "note": "The upstairs bar may be closed at times.",
-    "photo": {
-      "src": "/pubs/princess-louise.jpg",
-      "credit": "David",
-      "license": "CC BY 2.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Princess_Louise_pub,_High_Holborn_-_London_13_Mar_2013.jpg"
+      "src": "/pubs/cock-tavern.jpg",
+      "credit": "Steven Brown",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cock_Tavern,_Great_Portland_Street_-_geograph.org.uk_-_7963881.jpg"
     }
   }
 ]
