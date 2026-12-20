@@ -15,5 +15,9 @@ export default defineConfig({
     // Browsers only allow geolocation on https (or localhost), so the dev server
     // uses a self-signed certificate to make location work from a phone on the LAN.
     plugins: [basicSsl()],
+    // In dev, /api goes to the Worker running locally (`npm run dev:api`).
+    server: {
+      proxy: { '/api': { target: 'http://127.0.0.1:8787', ws: true } },
+    },
   },
 });

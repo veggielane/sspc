@@ -7,6 +7,9 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:api": "wrangler dev --port 8787",
+    "deploy": "astro build && wrangler deploy",
+    "types": "wrangler types worker/worker-configuration.d.ts",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -25,6 +28,7 @@
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.23",
-    "@vitejs/plugin-basic-ssl": "^2.3.0"
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "wrangler": "^4.176.0"
   }
 }

@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the name of the Worker in the Cloudflare dashboard.
+  "name": "sspc",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // The Astro site. Requests go to the static files first; only /api/* reaches the Worker.
+  "assets": {
+    "directory": "./dist",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // One SQLite-backed Durable Object stores pint prices and ratings and pushes live updates.
+  "durable_objects": {
+    "bindings": [{ "name": "CRAWL", "class_name": "Crawl" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Crawl"] }]
+
+  // Secret (set in the dashboard or with `npx wrangler secret put PINS`; .dev.vars locally):
+  //   PINS = {"chris":"....","roberto":"....","pete":"...."}
+}

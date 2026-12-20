@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Cloudflare Worker local state and secrets (PINs)
+.wrangler/
+.dev.vars*
+worker/worker-configuration.d.ts

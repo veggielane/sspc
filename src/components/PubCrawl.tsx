@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActionIcon, Alert, Anchor, Avatar, Badge, Box, Button, Drawer, Flex, Group, Image, MantineProvider, Modal, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Anchor, Avatar, Badge, Box, Button, Drawer, Flex, Group, Image, MantineProvider, Modal, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import L from 'leaflet';
 import '@mantine/core/styles.css';
 import 'leaflet/dist/leaflet.css';
 import './PubCrawl.css';
+import { PubScores, SignInModal } from './Scores';
+import { useCrawl } from './useCrawl';
 
 export type Pub = {
   id: string;
@@ -206,6 +208,9 @@ export default function PubCrawl({
   const [opened, setOpened] = useState(false);
   const isWide = useMediaQuery('(min-width: 48em)');
   const [aboutOpened, setAboutOpened] = useState(false);
+  const [signInOpened, setSignInOpened] = useState(false);
+  // Live pint prices and ratings, shared between everyone's phones.
+  const crawl = useCrawl();
 
   // Crawl totals for the About dialog. Closed pubs are not on the route, so they don't count.
   const pubCount = pubs.filter((pub) => pub.status !== 'closed').length;
@@ -231,13 +236,28 @@ export default function PubCrawl({
             <Button variant="white" color="red.9" size="compact-sm" onClick={() => setAboutOpened(true)}>
               About
             </Button>
-          <Avatar.Group>
-            {participants.map((person) => (
-              <Tooltip key={person.id} label={person.name} events={{ hover: true, focus: true, touch: true }}>
-                <Avatar name={person.name} color="initials" variant="filled" size="md" />
-              </Tooltip>
-            ))}
-          </Avatar.Group>
+            {/* Tap to sign in (or out). Whoever is signed in on this phone gets a white ring. */}
+            <UnstyledButton
+              onClick={() => setSignInOpened(true)}
+              aria-label={crawl.session ? 'Signed in — tap to sign out' : 'Sign in'}
+            >
+              <Avatar.Group>
+                {participants.map((person) => {
+                  const me = crawl.session?.person === person.id;
+                  return (
+                    <Avatar
+                      key={person.id}
+                      name={person.name}
+                      color="initials"
+                      variant="filled"
+                      size="md"
+                      title={person.name}
+                      style={{ border: me ? '3px solid #fff' : undefined, opacity: crawl.session && !me ? 0.6 : 1, zIndex: me ? 1 : undefined }}
+                    />
+                  );
+                })}
+              </Avatar.Group>
+            </UnstyledButton>
           </Group>
         </Flex>
         <PubMap
@@ -249,6 +269,8 @@ export default function PubCrawl({
           }}
         />
       </Flex>
+
+      <SignInModal crawl={crawl} participants={participants} opened={signInOpened} onClose={() => setSignInOpened(false)} />
 
       <Modal opened={aboutOpened} onClose={() => setAboutOpened(false)} title={<Text fw={700} size="lg">Sam Smith Pub Crawl 2026</Text>} centered>
         <Stack gap="md">
@@ -363,6 +385,12 @@ export default function PubCrawl({
                   </Text>
                 );
               })}
+            <PubScores
+              pubId={selected.id}
+              crawl={crawl}
+              participants={participants}
+              onSignIn={() => setSignInOpened(true)}
+            />
             {/* Opens the pub's own page in Google Maps (photos, reviews, live hours). */}
             <Button
               component="a"
