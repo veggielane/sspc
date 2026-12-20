@@ -1,198 +1,49 @@
-import { useEffect, useRef, useState } from 'react';
-import { ActionIcon, Alert, Anchor, Avatar, Badge, Box, Button, Drawer, Flex, Group, Image, MantineProvider, Modal, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Anchor,
+  Avatar,
+  Badge,
+  Box,
+  Button,
+  Divider,
+  Drawer,
+  Flex,
+  Group,
+  Image,
+  MantineProvider,
+  Menu,
+  Progress,
+  Stack,
+  Text,
+  Title,
+  UnstyledButton,
+} from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import L from 'leaflet';
 import '@mantine/core/styles.css';
-import 'leaflet/dist/leaflet.css';
 import './PubCrawl.css';
+import {
+  CRAWL_DAY,
+  DAYS,
+  DAY_LABELS,
+  buildSchedule,
+  closedOnCrawlDay,
+  formatClock,
+  formatDistance,
+  nextStop,
+  type Participant,
+  type Pub,
+  type Route,
+} from '../lib/crawl';
+import { AboutModal, CompareModal, ScheduleModal, SummaryModal } from './Dialogs';
+import { PubMap } from './PubMap';
+import { CheckIn, PubPhotos } from './PubExtras';
 import { LeaderboardModal, PubScores, SignInModal } from './Scores';
 import { useCrawl } from './useCrawl';
 
-export type Pub = {
-  id: string;
-  name: string;
-  address: string;
-  lat: number;
-  lng: number;
-  status: 'open' | 'closed' | 'unknown';
-  note?: string;
-  photo?: { src: string; credit: string; license: string; source: string };
-  hours?: Partial<Record<Day, string>>;
-};
+type Dialog = 'about' | 'signIn' | 'leaderboard' | 'schedule' | 'summary' | 'compare';
 
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-type Day = (typeof DAYS)[number];
-const DAY_LABELS: Record<Day, string> = {
-  mon: 'Monday',
-  tue: 'Tuesday',
-  wed: 'Wednesday',
-  thu: 'Thursday',
-  fri: 'Friday',
-  sat: 'Saturday',
-  sun: 'Sunday',
-};
-export type Participant = { id: string; name: string };
-export type Route = {
-  id: string;
-  from: string;
-  to: string;
-  distance: number;
-  duration: number;
-  path: [number, number][];
-};
-
-// The crawl happens on a Sunday, so pubs that are shut on Sundays get flagged.
-const CRAWL_DAY: Day = 'sun';
-
-function closedOnCrawlDay(pub: Pub) {
-  return pub.hours?.[CRAWL_DAY] === 'closed';
-}
-
-function formatDistance(metres: number) {
-  return metres < 1000 ? `${metres} m` : `${(metres / 1000).toFixed(1)} km`;
-}
-
-function PubMap({ pubs, routes, onSelect }: { pubs: Pub[]; routes: Route[]; onSelect: (pub: Pub) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const onSelectRef = useRef(onSelect);
-  onSelectRef.current = onSelect;
-  const mapRef = useRef<L.Map | null>(null);
-  const [position, setPosition] = useState<L.LatLng | null>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const map = L.map(ref.current!);
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
-
-    // Walking routes between consecutive pubs, drawn beneath the pins.
-    for (const route of routes) {
-      L.polyline(route.path, { color: '#c92a2a', weight: 5, opacity: 0.8, interactive: false }).addTo(map);
-    }
-
-    // Closed pubs are not part of the crawl: they get a grey cross instead of a stop number.
-    let stop = 0;
-    const markers = pubs.map((pub) =>
-      L.marker([pub.lat, pub.lng], {
-        title: pub.name,
-        zIndexOffset: pub.status === 'closed' ? -1000 : 0,
-        icon: L.divIcon({
-          className:
-            pub.status === 'closed'
-              ? 'pub-pin pub-pin-closed'
-              : closedOnCrawlDay(pub)
-                ? 'pub-pin pub-pin-shut-on-day'
-                : 'pub-pin',
-          html: `<span>${pub.status === 'closed' ? '&times;' : ++stop}</span>`,
-          iconSize: [32, 32],
-          iconAnchor: [16, 16],
-        }),
-      })
-        .addTo(map)
-        .on('click', () => onSelectRef.current(pub)),
-    );
-
-    if (markers.length === 1) {
-      map.setView(markers[0].getLatLng(), 16);
-    } else if (markers.length > 1) {
-      map.fitBounds(L.featureGroup(markers).getBounds(), { padding: [40, 40] });
-    } else {
-      map.setView([51.5074, -0.1278], 13);
-    }
-
-    // Live "you are here" dot with an accuracy circle. The view is not moved automatically,
-    // so the crawl stays in frame; the locate button recentres on demand.
-    let dot: L.CircleMarker | undefined;
-    let accuracy: L.Circle | undefined;
-
-    map.on('locationfound', (e) => {
-      if (!dot || !accuracy) {
-        accuracy = L.circle(e.latlng, {
-          radius: e.accuracy,
-          stroke: false,
-          fillColor: '#228be6',
-          fillOpacity: 0.15,
-          interactive: false,
-        }).addTo(map);
-        dot = L.circleMarker(e.latlng, {
-          radius: 8,
-          color: '#fff',
-          weight: 3,
-          fillColor: '#228be6',
-          fillOpacity: 1,
-          interactive: false,
-        }).addTo(map);
-      } else {
-        accuracy.setLatLng(e.latlng).setRadius(e.accuracy);
-        dot.setLatLng(e.latlng);
-      }
-      setPosition(e.latlng);
-      setLocationError(null);
-    });
-
-    map.on('locationerror', (e) => {
-      setLocationError(
-        window.isSecureContext
-          ? e.message
-          : 'Location needs a secure (https) connection.',
-      );
-    });
-
-    map.locate({ watch: true, enableHighAccuracy: true });
-    mapRef.current = map;
-
-    return () => {
-      mapRef.current = null;
-      map.stopLocate();
-      map.remove();
-    };
-  }, [pubs, routes]);
-
-  return (
-    <Box pos="relative" flex={1} mih={0}>
-      {/* zIndex 0 gives the map its own stacking context so Leaflet's controls stay beneath the drawer. */}
-      <Box ref={ref} pos="absolute" inset={0} style={{ zIndex: 0 }} />
-
-      {locationError && (
-        <Alert
-          color="red"
-          variant="filled"
-          withCloseButton
-          onClose={() => setLocationError(null)}
-          pos="absolute"
-          top={10}
-          left={60}
-          right={10}
-          style={{ zIndex: 1 }}
-        >
-          {locationError}
-        </Alert>
-      )}
-
-      <ActionIcon
-        variant="default"
-        size="xl"
-        radius="xl"
-        aria-label="Centre map on my location"
-        disabled={!position}
-        onClick={() => position && mapRef.current?.setView(position, Math.max(mapRef.current.getZoom(), 16))}
-        pos="absolute"
-        right={16}
-        bottom={32}
-        style={{ zIndex: 1, boxShadow: 'var(--mantine-shadow-md)' }}
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="7" />
-          <circle cx="12" cy="12" r="2" fill="currentColor" />
-          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-        </svg>
-      </ActionIcon>
-    </Box>
-  );
-}
+const navigateUrl = (pub: Pub) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${pub.lat},${pub.lng}&travelmode=walking&dir_action=navigate`;
 
 export default function PubCrawl({
   pubs,
@@ -206,49 +57,89 @@ export default function PubCrawl({
   // Keep the last selected pub while the drawer animates closed.
   const [selected, setSelected] = useState<Pub | null>(null);
   const [opened, setOpened] = useState(false);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
   const isWide = useMediaQuery('(min-width: 48em)');
-  const [aboutOpened, setAboutOpened] = useState(false);
-  const [signInOpened, setSignInOpened] = useState(false);
-  const [leaderboardOpened, setLeaderboardOpened] = useState(false);
-  // Live pint prices and ratings, shared between everyone's phones.
-  const crawl = useCrawl();
 
-  // Crawl totals for the About dialog. Closed pubs are not on the route, so they don't count.
-  const pubCount = pubs.filter((pub) => pub.status !== 'closed').length;
-  const totalMetres = routes.reduce((sum, route) => sum + route.distance, 0);
-  const totalMinutes = Math.round(routes.reduce((sum, route) => sum + route.duration, 0) / 60);
-  const stats = [
-    { value: String(pubCount), label: pubCount === 1 ? 'pub' : 'pubs' },
-    { value: `${(totalMetres / 1000).toFixed(1)} km`, label: 'walking' },
-    {
-      value: totalMinutes < 60 ? `${totalMinutes} min` : `${Math.floor(totalMinutes / 60)} h ${totalMinutes % 60} min`,
-      label: 'on foot',
-    },
-  ];
+  // Everything recorded on the crawl, shared live between everyone's phones.
+  const crawl = useCrawl();
+  const { state, session } = crawl;
+
+  // Re-estimate arrival times every minute, so the plan slips with you if you linger.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Offline support: the first visit loads before the service worker is in charge, so hand it
+  // everything this page has already fetched (code, map tiles) plus every pub photo to keep.
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    let cancelled = false;
+    const send = () =>
+      navigator.serviceWorker.ready.then((registration) => {
+        if (cancelled) return;
+        const loaded = performance
+          .getEntriesByType('resource')
+          .map((entry) => entry.name)
+          .filter((url) => !url.includes('/api/'));
+        const photos = pubs.flatMap((pub) => (pub.photo ? [new URL(pub.photo.src, location.href).href] : []));
+        registration.active?.postMessage({ type: 'keep', urls: [...new Set([...loaded, ...photos])] });
+      });
+    // Give the map a moment to load its first tiles.
+    const timer = setTimeout(send, 4000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [pubs]);
+
+  const stops = useMemo(() => buildSchedule(pubs, routes, state, now), [pubs, routes, state, now]);
+  const next = nextStop(stops);
+  const visitedCount = stops.filter((stop) => stop.visited).length;
+  const visited = useMemo(() => new Set(Object.keys(state?.visits ?? {})), [state?.visits]);
+  const selectedStop = stops.find((stop) => stop.pub.id === selected?.id);
+
+  const openPub = (pubId: string) => {
+    const pub = pubs.find((candidate) => candidate.id === pubId);
+    if (!pub) return;
+    setDialog(null);
+    setSelected(pub);
+    setOpened(true);
+  };
+  const closeDialog = () => setDialog(null);
+  const me = participants.find((person) => person.id === session?.person);
 
   return (
     <MantineProvider>
       <Flex direction="column" h="100dvh">
         {/* Lager gold, with dark brown text for contrast. */}
-        <Flex component="header" bg="#E9A21B" c="#3A2203" px="md" py="xs" align="center" justify="space-between" gap="xs" wrap="wrap">
+        <Flex component="header" bg="#E9A21B" c="#3A2203" px="md" py="xs" align="center" justify="space-between" gap="xs">
           <Title order={1} size="h4">
             Sam Smith Pub Crawl 2026
           </Title>
           <Group gap="sm" wrap="nowrap">
-            <Button variant="white" color="#3A2203" size="compact-sm" onClick={() => setLeaderboardOpened(true)}>
-              Leaderboard
-            </Button>
-            <Button variant="white" color="#3A2203" size="compact-sm" onClick={() => setAboutOpened(true)}>
-              About
-            </Button>
+            <Menu position="bottom-end" shadow="md" width={200}>
+              <Menu.Target>
+                <Button variant="white" color="#3A2203" size="compact-sm">
+                  Menu
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item onClick={() => setDialog('schedule')}>Schedule</Menu.Item>
+                <Menu.Item onClick={() => setDialog('leaderboard')}>Leaderboard</Menu.Item>
+                <Menu.Item onClick={() => setDialog('summary')}>Summary</Menu.Item>
+                <Menu.Item onClick={() => setDialog('compare')}>Compare years</Menu.Item>
+                <Menu.Item onClick={() => setDialog('about')}>About</Menu.Item>
+                <Menu.Divider />
+                <Menu.Item onClick={() => setDialog('signIn')}>{me ? `Signed in as ${me.name}` : 'Sign in'}</Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
             {/* Tap to sign in (or out). Whoever is signed in on this phone gets a dark ring. */}
-            <UnstyledButton
-              onClick={() => setSignInOpened(true)}
-              aria-label={crawl.session ? 'Signed in — tap to sign out' : 'Sign in'}
-            >
+            <UnstyledButton onClick={() => setDialog('signIn')} aria-label={session ? 'Signed in — tap to sign out' : 'Sign in'}>
               <Avatar.Group>
                 {participants.map((person) => {
-                  const me = crawl.session?.person === person.id;
+                  const isMe = session?.person === person.id;
                   return (
                     <Avatar
                       key={person.id}
@@ -257,7 +148,7 @@ export default function PubCrawl({
                       variant="filled"
                       size="md"
                       title={person.name}
-                      style={{ border: me ? '3px solid #3A2203' : undefined, opacity: crawl.session && !me ? 0.6 : 1, zIndex: me ? 1 : undefined }}
+                      style={{ border: isMe ? '3px solid #3A2203' : undefined, opacity: session && !isMe ? 0.6 : 1, zIndex: isMe ? 1 : undefined }}
                     />
                   );
                 })}
@@ -265,9 +156,59 @@ export default function PubCrawl({
             </UnstyledButton>
           </Group>
         </Flex>
+
+        {/* Where to go next, with one tap to navigate there. */}
+        <Flex bg="#3A2203" c="white" px="md" py={6} align="center" justify="space-between" gap="sm">
+          {next ? (
+            <>
+              <UnstyledButton onClick={() => openPub(next.pub.id)} flex={1} miw={0} c="white">
+                <Text size="xs" fw={700} c="#E9A21B">
+                  {visitedCount === 0 ? 'START' : 'NEXT'} · STOP {next.number} OF {stops.length}
+                </Text>
+                <Text size="sm" fw={700} truncate>
+                  {next.pub.name}
+                </Text>
+                <Text size="xs" c={next.warning ? 'orange.4' : 'gray.4'} truncate>
+                  {next.warning ?? `Arrive about ${formatClock(next.arrive)}${next.walk ? ` · ${next.walk} min walk` : ''}`}
+                </Text>
+              </UnstyledButton>
+              {/* No navigation to the first pub: that's where everyone meets. */}
+              {next.number > 1 && (
+                <Button component="a" href={navigateUrl(next.pub)} target="_blank" rel="noopener" color="#E9A21B" c="#3A2203">
+                  Navigate
+                </Button>
+              )}
+            </>
+          ) : (
+            <>
+              <Box>
+                <Text size="xs" fw={700} c="#E9A21B">
+                  CRAWL COMPLETE
+                </Text>
+                <Text size="sm" fw={700}>
+                  All {stops.length} pubs visited
+                </Text>
+              </Box>
+              <Button color="#E9A21B" c="#3A2203" onClick={() => setDialog('summary')}>
+                Summary
+              </Button>
+            </>
+          )}
+        </Flex>
+        <Progress value={stops.length ? (visitedCount / stops.length) * 100 : 0} size={4} radius={0} color="green.6" aria-label="Pubs visited" />
+        {state && (!crawl.online || crawl.pending > 0) && (
+          <Text size="xs" bg="orange.6" c="white" ta="center" py={2}>
+            {crawl.pending > 0
+              ? `${crawl.pending} ${crawl.pending === 1 ? 'change' : 'changes'} waiting to send`
+              : 'Offline — showing the last known scores'}
+          </Text>
+        )}
+
         <PubMap
           pubs={pubs}
           routes={routes}
+          visited={visited}
+          nextId={next?.pub.id ?? null}
           onSelect={(pub) => {
             setSelected(pub);
             setOpened(true);
@@ -275,50 +216,12 @@ export default function PubCrawl({
         />
       </Flex>
 
-      <SignInModal crawl={crawl} participants={participants} opened={signInOpened} onClose={() => setSignInOpened(false)} />
-
-      <LeaderboardModal
-        crawl={crawl}
-        pubs={pubs}
-        opened={leaderboardOpened}
-        onClose={() => setLeaderboardOpened(false)}
-        onSelect={(pubId) => {
-          const pub = pubs.find((candidate) => candidate.id === pubId);
-          if (!pub) return;
-          setLeaderboardOpened(false);
-          setSelected(pub);
-          setOpened(true);
-        }}
-      />
-
-      <Modal opened={aboutOpened} onClose={() => setAboutOpened(false)} title={<Text fw={700} size="lg">Sam Smith Pub Crawl 2026</Text>} centered>
-        <Stack gap="md">
-          <SimpleGrid cols={3} spacing="xs">
-            {stats.map((stat) => (
-              <Box key={stat.label} ta="center">
-                <Text fw={700} size="xl" c="red.9">
-                  {stat.value}
-                </Text>
-                <Text size="sm" c="dimmed">
-                  {stat.label}
-                </Text>
-              </Box>
-            ))}
-          </SimpleGrid>
-          <Text size="sm">
-            Starting at {pubs[0]?.name}. With {participants.map((person) => person.name).join(', ')}.
-          </Text>
-          <Text size="sm">
-            The crawl is on a {DAY_LABELS[CRAWL_DAY]}.{' '}
-            {pubs.some(closedOnCrawlDay)
-              ? `Closed on ${DAY_LABELS[CRAWL_DAY]}s (orange pins): ${pubs.filter(closedOnCrawlDay).map((pub) => pub.name).join(', ')}.`
-              : `All pubs are listed as open on ${DAY_LABELS[CRAWL_DAY]}s.`}
-          </Text>
-          <Text size="xs" c="dimmed">
-            Walking time excludes time spent in the pubs.
-          </Text>
-        </Stack>
-      </Modal>
+      <SignInModal crawl={crawl} participants={participants} opened={dialog === 'signIn'} onClose={closeDialog} />
+      <LeaderboardModal crawl={crawl} pubs={pubs} opened={dialog === 'leaderboard'} onClose={closeDialog} onSelect={openPub} />
+      <ScheduleModal crawl={crawl} stops={stops} opened={dialog === 'schedule'} onClose={closeDialog} onSelect={openPub} />
+      <SummaryModal crawl={crawl} pubs={pubs} routes={routes} participants={participants} opened={dialog === 'summary'} onClose={closeDialog} />
+      <CompareModal crawl={crawl} pubs={pubs} opened={dialog === 'compare'} onClose={closeDialog} />
+      <AboutModal pubs={pubs} routes={routes} participants={participants} opened={dialog === 'about'} onClose={closeDialog} />
 
       <Drawer
         opened={opened}
@@ -357,37 +260,66 @@ export default function PubCrawl({
                 May be closed — check before going
               </Badge>
             )}
+            {/* The crawl always starts at the first pub in the list. */}
+            {pubs[0]?.id === selected.id && (
+              <Badge color="red" variant="light">
+                Crawl starts here
+              </Badge>
+            )}
             {selected.note && (
               <Text size="sm" c="dimmed">
                 {selected.note}
               </Text>
             )}
+
+            {/* Check-in, and until then the planned arrival with any closing-time warning. */}
+            {selectedStop && state && (
+              <>
+                <Divider />
+                <CheckIn stop={selectedStop} crawl={crawl} participants={participants} />
+              </>
+            )}
+
+            {state && (
+              <>
+                <Divider />
+                <PubScores pubId={selected.id} crawl={crawl} participants={participants} />
+                <Divider />
+                <PubPhotos pubId={selected.id} crawl={crawl} participants={participants} />
+              </>
+            )}
+            {!state && (
+              <Text size="sm" c="dimmed">
+                Check-ins, prices, ratings and photos aren't available right now.
+              </Text>
+            )}
+            {state && !session && (
+              <Button variant="light" color="red" onClick={() => setDialog('signIn')}>
+                Sign in to check in, rate and add photos
+              </Button>
+            )}
+            <Divider />
+
             {selected.hours && (
               <Box>
                 <Text size="sm" fw={700} mb={4}>
                   Opening hours
                 </Text>
                 {DAYS.map((day) => {
-                  const today = day === CRAWL_DAY;
+                  const crawlDay = day === CRAWL_DAY;
                   return (
                     <Flex key={day} justify="space-between" gap="md" maw={260}>
-                      <Text size="sm" fw={today ? 700 : 400}>
+                      <Text size="sm" fw={crawlDay ? 700 : 400}>
                         {DAY_LABELS[day]}
-                        {today && ' (crawl day)'}
+                        {crawlDay && ' (crawl day)'}
                       </Text>
-                      <Text size="sm" fw={today ? 700 : 400} tt="capitalize">
+                      <Text size="sm" fw={crawlDay ? 700 : 400} tt="capitalize">
                         {selected.hours?.[day] ?? 'Unknown'}
                       </Text>
                     </Flex>
                   );
                 })}
               </Box>
-            )}
-            {/* The crawl always starts at the first pub in the list. */}
-            {pubs[0]?.id === selected.id && (
-              <Badge color="red.9" variant="light">
-                Crawl starts here
-              </Badge>
             )}
             {/* Walks into and out of this pub, in crawl order. */}
             {routes
@@ -404,12 +336,6 @@ export default function PubCrawl({
                   </Text>
                 );
               })}
-            <PubScores
-              pubId={selected.id}
-              crawl={crawl}
-              participants={participants}
-              onSignIn={() => setSignInOpened(true)}
-            />
             {/* Opens the pub's own page in Google Maps (photos, reviews, live hours). */}
             <Button
               component="a"
@@ -426,15 +352,7 @@ export default function PubCrawl({
             {/* Opens Google Maps (the app, on a phone) in walking navigation from the current location.
                 Not shown for the starting pub, where everyone meets. */}
             {pubs[0]?.id !== selected.id && (
-              <Button
-                component="a"
-                href={`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}&travelmode=walking&dir_action=navigate`}
-                target="_blank"
-                rel="noopener"
-                color="red.9"
-                size="md"
-                fullWidth
-              >
+              <Button component="a" href={navigateUrl(selected)} target="_blank" rel="noopener" color="red.9" size="md" fullWidth>
                 Navigate with Google Maps
               </Button>
             )}

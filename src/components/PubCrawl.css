@@ -21,3 +21,28 @@
 .pub-pin-shut-on-day span {
   background: var(--mantine-color-orange-6);
 }
+
+/* Checked in. */
+.pub-pin-visited span {
+  background: var(--mantine-color-green-8);
+}
+
+/* The next stop: a pulsing ring so it stands out from its neighbours. */
+.pub-pin-next span {
+  outline: 3px solid #e9a21b;
+  outline-offset: 2px;
+  animation: pub-pin-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pub-pin-pulse {
+  50% {
+    outline-offset: 7px;
+    outline-color: rgb(233 162 27 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-pin-next span {
+    animation: none;
+  }
+}

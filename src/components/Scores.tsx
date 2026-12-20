@@ -1,25 +1,116 @@
 import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Divider, Flex, Group, Modal, NumberInput, PinInput, Rating, SegmentedControl, Stack, Text, UnstyledButton } from '@mantine/core';
-import { CATEGORIES, DRINK, MAX_PINT_PENCE, MAX_SCORE } from '../lib/scoring';
-import type { CrawlState } from '../lib/scoring';
+import {
+  Alert,
+  Box,
+  Button,
+  Flex,
+  Group,
+  Modal,
+  NumberInput,
+  PinInput,
+  Rating,
+  SegmentedControl,
+  Stack,
+  Text,
+  Textarea,
+  UnstyledButton,
+} from '@mantine/core';
+import { CATEGORIES, DRINK, MAX_NOTE_LENGTH, MAX_PINT_PENCE, MAX_SCORE } from '../lib/scoring';
+import { formatPrice, pubScore, type Participant } from '../lib/crawl';
 import type { Crawl } from './useCrawl';
 
-type Person = { id: string; name: string };
+/** Pick your name and enter the PIN; or sign out if already signed in. */
+export function SignInModal({
+  crawl,
+  participants,
+  opened,
+  onClose,
+}: {
+  crawl: Crawl;
+  participants: Participant[];
+  opened: boolean;
+  onClose: () => void;
+}) {
+  const [person, setPerson] = useState(participants[0]?.id ?? '');
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const signedIn = participants.find((p) => p.id === crawl.session?.person);
 
-const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
+  useEffect(() => {
+    if (opened) {
+      setPin('');
+      setError(null);
+    }
+  }, [opened]);
 
-/**
- * A pub's overall score out of MAX_SCORE: the average of its category averages, so each
- * category counts equally however many people have rated it. Null until someone rates it.
- */
-export function pubScore(state: CrawlState, pubId: string): { score: number; ratings: number } | null {
-  const ratings = state.ratings.filter((rating) => rating.pub === pubId);
-  const averages = CATEGORIES.flatMap((category) => {
-    const scores = ratings.filter((rating) => rating.category === category.id);
-    return scores.length ? [scores.reduce((sum, rating) => sum + rating.score, 0) / scores.length] : [];
-  });
-  if (!averages.length) return null;
-  return { score: averages.reduce((sum, average) => sum + average, 0) / averages.length, ratings: ratings.length };
+  const submit = async (value: string) => {
+    setBusy(true);
+    const problem = await crawl.signIn(person, value);
+    setBusy(false);
+    if (problem) {
+      setError(problem);
+      setPin('');
+    } else {
+      onClose();
+    }
+  };
+
+  return (
+    <Modal opened={opened} onClose={onClose} title={<Text fw={700} size="lg">{signedIn ? 'Signed in' : 'Who are you?'}</Text>} centered>
+      {signedIn ? (
+        <Stack>
+          <Text>
+            You are signed in as <b>{signedIn.name}</b> on this phone.
+          </Text>
+          <Button
+            variant="outline"
+            color="red.9"
+            onClick={() => {
+              crawl.signOut();
+              onClose();
+            }}
+          >
+            Sign out
+          </Button>
+        </Stack>
+      ) : (
+        <Stack align="center">
+          <SegmentedControl
+            fullWidth
+            w="100%"
+            value={person}
+            onChange={(value) => {
+              setPerson(value);
+              setError(null);
+            }}
+            data={participants.map((p) => ({ value: p.id, label: p.name }))}
+          />
+          <Text size="sm" c="dimmed">
+            Enter the PIN
+          </Text>
+          <PinInput
+            length={4}
+            type="number"
+            mask
+            size="lg"
+            value={pin}
+            onChange={setPin}
+            onComplete={submit}
+            disabled={busy}
+            error={!!error}
+            autoFocus
+            inputMode="numeric"
+          />
+          {error && (
+            <Text size="sm" c="red">
+              {error}
+            </Text>
+          )}
+        </Stack>
+      )}
+    </Modal>
+  );
 }
 
 /** Pubs ranked by overall score, or by the price of a pint. Tap a pub to open it. */
@@ -121,134 +212,36 @@ export function LeaderboardModal({
   );
 }
 
-/** Pick your name and enter your PIN; or sign out if already signed in. */
-export function SignInModal({
-  crawl,
-  participants,
-  opened,
-  onClose,
-}: {
-  crawl: Crawl;
-  participants: Person[];
-  opened: boolean;
-  onClose: () => void;
-}) {
-  const [person, setPerson] = useState(participants[0]?.id ?? '');
-  const [pin, setPin] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const signedIn = participants.find((p) => p.id === crawl.session?.person);
-
-  useEffect(() => {
-    if (opened) {
-      setPin('');
-      setError(null);
-    }
-  }, [opened]);
-
-  const submit = async (value: string) => {
-    setBusy(true);
-    const problem = await crawl.signIn(person, value);
-    setBusy(false);
-    if (problem) {
-      setError(problem);
-      setPin('');
-    } else {
-      onClose();
-    }
-  };
-
-  return (
-    <Modal opened={opened} onClose={onClose} title={<Text fw={700} size="lg">{signedIn ? 'Signed in' : 'Who are you?'}</Text>} centered>
-      {signedIn ? (
-        <Stack>
-          <Text>
-            You are signed in as <b>{signedIn.name}</b> on this phone.
-          </Text>
-          <Button
-            variant="outline"
-            color="red.9"
-            onClick={() => {
-              crawl.signOut();
-              onClose();
-            }}
-          >
-            Sign out
-          </Button>
-        </Stack>
-      ) : (
-        <Stack align="center">
-          <SegmentedControl
-            fullWidth
-            w="100%"
-            value={person}
-            onChange={(value) => {
-              setPerson(value);
-              setError(null);
-            }}
-            data={participants.map((p) => ({ value: p.id, label: p.name }))}
-          />
-          <Text size="sm" c="dimmed">
-            Enter your PIN
-          </Text>
-          <PinInput
-            length={4}
-            type="number"
-            mask
-            size="lg"
-            value={pin}
-            onChange={setPin}
-            onComplete={submit}
-            disabled={busy}
-            error={!!error}
-            autoFocus
-            inputMode="numeric"
-          />
-          {error && (
-            <Text size="sm" c="red">
-              {error}
-            </Text>
-          )}
-        </Stack>
-      )}
-    </Modal>
-  );
-}
-
-/** The pint price and everyone's ratings for one pub, in the pub drawer. */
+/** The pint price, everyone's ratings and everyone's notes for one pub, in the pub drawer. */
 export function PubScores({
   pubId,
   crawl,
   participants,
-  onSignIn,
 }: {
   pubId: string;
   crawl: Crawl;
-  participants: Person[];
-  onSignIn: () => void;
+  participants: Participant[];
 }) {
   const { state, session } = crawl;
   const [price, setPrice] = useState<number | string>('');
   const [editingPrice, setEditingPrice] = useState(false);
+  const [note, setNote] = useState('');
+  const [editingNote, setEditingNote] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setEditingPrice(false);
+    setEditingNote(false);
     setError(null);
   }, [pubId]);
 
-  if (!state) {
-    return (
-      <Text size="sm" c="dimmed">
-        Pint prices and ratings aren't available right now.
-      </Text>
-    );
-  }
+  if (!state) return null;
 
   const pint = state.pints[pubId];
   const overall = pubScore(state, pubId);
+  const notes = state.notes.filter((candidate) => candidate.pub === pubId);
+  const myNote = notes.find((candidate) => candidate.person === session?.person)?.text ?? '';
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.name ?? id;
-  const report = (problem: string | null) => setError(problem);
 
   const savePrice = async () => {
     const pence = Math.round(Number(price) * 100);
@@ -256,34 +249,27 @@ export function PubScores({
       setError('Enter the price in pounds, e.g. 4.20.');
       return;
     }
-    const problem = await crawl.setPint(pubId, pence);
-    report(problem);
+    const problem = await crawl.change({ type: 'pint', pub: pubId, pence });
+    setError(problem);
     if (!problem) setEditingPrice(false);
+  };
+
+  const saveNote = async () => {
+    const problem = await crawl.change({ type: 'note', pub: pubId, text: note });
+    setError(problem);
+    if (!problem) setEditingNote(false);
   };
 
   return (
     <Stack gap="xs">
-      <Divider />
-      {!crawl.online && (
-        <Text size="xs" c="orange">
-          Offline — showing the last known scores.
-        </Text>
-      )}
-
       <Flex justify="space-between" align="center" gap="sm">
         <Box>
           <Text size="sm" fw={700}>
             Pint of {DRINK}
           </Text>
-          {pint ? (
-            <Text size="xs" c="dimmed">
-              Recorded by {nameOf(pint.by)}
-            </Text>
-          ) : (
-            <Text size="xs" c="dimmed">
-              No price yet
-            </Text>
-          )}
+          <Text size="xs" c="dimmed">
+            {pint ? `Recorded by ${nameOf(pint.by)}` : 'No price yet'}
+          </Text>
         </Box>
         <Group gap="xs" wrap="nowrap">
           {pint && !editingPrice && (
@@ -294,7 +280,7 @@ export function PubScores({
           {session && !editingPrice && (
             <Button
               variant="light"
-              color="red.9"
+              color="red"
               size="compact-sm"
               onClick={() => {
                 setPrice(pint ? pint.pence / 100 : '');
@@ -373,14 +359,18 @@ export function PubScores({
                     readOnly={!mine}
                     size={mine ? 'lg' : 'sm'}
                     color="red.9"
-                    onChange={async (value) => report(await crawl.setRating(pubId, category.id, value))}
+                    onChange={async (value) =>
+                      setError(await crawl.change({ type: 'rating', pub: pubId, category: category.id, score: value }))
+                    }
                   />
                   {mine && score > 0 && (
                     <Button
                       variant="subtle"
                       color="gray"
                       size="compact-xs"
-                      onClick={async () => report(await crawl.setRating(pubId, category.id, 0))}
+                      onClick={async () =>
+                        setError(await crawl.change({ type: 'rating', pub: pubId, category: category.id, score: 0 }))
+                      }
                     >
                       Clear
                     </Button>
@@ -392,17 +382,66 @@ export function PubScores({
         );
       })}
 
+      <Text size="sm" fw={700} mt="xs">
+        Notes
+      </Text>
+      {notes.length === 0 && !editingNote && (
+        <Text size="xs" c="dimmed">
+          No notes yet.
+        </Text>
+      )}
+      {notes
+        .filter((candidate) => !(editingNote && candidate.person === session?.person))
+        .map((candidate) => (
+          <Text key={candidate.person} size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+            <Text span fw={700}>
+              {candidate.person === session?.person ? 'You' : nameOf(candidate.person)}:
+            </Text>{' '}
+            {candidate.text}
+          </Text>
+        ))}
+      {session && !editingNote && (
+        <Button
+          variant="light"
+          color="red"
+          size="compact-sm"
+          style={{ alignSelf: 'flex-start' }}
+          onClick={() => {
+            setNote(myNote);
+            setEditingNote(true);
+          }}
+        >
+          {myNote ? 'Edit your note' : 'Add a note'}
+        </Button>
+      )}
+      {editingNote && (
+        <Stack gap="xs">
+          <Textarea
+            aria-label="Your note about this pub"
+            value={note}
+            onChange={(event) => setNote(event.currentTarget.value)}
+            maxLength={MAX_NOTE_LENGTH}
+            autosize
+            minRows={2}
+            autoFocus
+            description={`${note.length} / ${MAX_NOTE_LENGTH}`}
+          />
+          <Group gap="xs">
+            <Button color="red.9" onClick={saveNote}>
+              Save
+            </Button>
+            <Button variant="default" onClick={() => setEditingNote(false)}>
+              Cancel
+            </Button>
+          </Group>
+        </Stack>
+      )}
+
       {error && (
         <Alert color="red" withCloseButton onClose={() => setError(null)}>
           {error}
         </Alert>
       )}
-      {!session && (
-        <Button variant="light" color="red.9" onClick={onSignIn}>
-          Sign in to add prices and ratings
-        </Button>
-      )}
-      <Divider />
     </Stack>
   );
 }
