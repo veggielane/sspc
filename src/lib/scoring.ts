@@ -20,8 +20,9 @@ export const MAX_PINT_PENCE = 2000;
 export type Pint = { pence: number; by: string; at: number };
 export type Rating = { pub: string; person: string; category: CategoryId; score: number };
 
-/** Everything recorded on the crawl; sent in full to every phone whenever it changes. */
+/** Everything recorded on one year's crawl; sent in full to every phone whenever it changes. */
 export type CrawlState = {
+  year: number;
   pints: Record<string, Pint>;
   ratings: Rating[];
 };

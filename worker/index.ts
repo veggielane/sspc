@@ -4,6 +4,10 @@
 // All data lives in a single SQLite-backed Durable Object, which also holds a WebSocket
 // to every open phone and pushes the full state whenever anything changes.
 //
+// The crawl happens every year, so every price and rating is stored against its year.
+// Changes always go to the current year; earlier years are kept, read-only, for comparison
+// (GET /api/years, GET /api/state?year=2026).
+//
 // Everyone signs in by picking their name and entering the PIN, which is the current
 // year. It is there to keep strangers from scribbling on the scores, not to be secret.
 import { DurableObject } from 'cloudflare:workers';
@@ -19,6 +23,10 @@ const PUB_IDS = new Set(pubs.map((pub) => pub.id));
 const PERSON_IDS = new Set(participants.map((person) => person.id));
 const CATEGORY_IDS = new Set<string>(CATEGORIES.map((category) => category.id));
 
+/** The current year in London: the crawl being recorded, and also the sign-in PIN. */
+const currentYear = () =>
+  Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric' }).format(new Date()));
+
 const MAX_FAILED_PINS = 5;
 const LOCKOUT_MS = 5 * 60 * 1000;
 
@@ -26,27 +34,50 @@ export class Crawl extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.storage.sql.exec(`
-      CREATE TABLE IF NOT EXISTS pints (
-        pub TEXT PRIMARY KEY, pence INTEGER NOT NULL, person TEXT NOT NULL, at INTEGER NOT NULL
+      CREATE TABLE IF NOT EXISTS yearly_pints (
+        year INTEGER NOT NULL, pub TEXT NOT NULL, pence INTEGER NOT NULL, person TEXT NOT NULL, at INTEGER NOT NULL,
+        PRIMARY KEY (year, pub)
       );
-      CREATE TABLE IF NOT EXISTS ratings (
-        pub TEXT NOT NULL, person TEXT NOT NULL, category TEXT NOT NULL, score INTEGER NOT NULL,
-        PRIMARY KEY (pub, person, category)
+      CREATE TABLE IF NOT EXISTS yearly_ratings (
+        year INTEGER NOT NULL, pub TEXT NOT NULL, person TEXT NOT NULL, category TEXT NOT NULL, score INTEGER NOT NULL,
+        PRIMARY KEY (year, pub, person, category)
       );
       CREATE TABLE IF NOT EXISTS pin_failures (
         person TEXT PRIMARY KEY, count INTEGER NOT NULL, locked_until INTEGER NOT NULL
       );
     `);
+    this.migrateFromSingleYearTables();
   }
 
-  state(): CrawlState {
+  /** The first version (2026 only) had no year column; move anything it stored into 2026. */
+  private migrateFromSingleYearTables() {
+    const sql = this.ctx.storage.sql;
+    const exists = (table: string) =>
+      sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", table).toArray().length > 0;
+    if (exists('pints')) {
+      sql.exec('INSERT OR IGNORE INTO yearly_pints (year, pub, pence, person, at) SELECT 2026, pub, pence, person, at FROM pints');
+      sql.exec('DROP TABLE pints');
+    }
+    if (exists('ratings')) {
+      sql.exec('INSERT OR IGNORE INTO yearly_ratings (year, pub, person, category, score) SELECT 2026, pub, person, category, score FROM ratings');
+      sql.exec('DROP TABLE ratings');
+    }
+  }
+
+  /** Every year that has any prices or ratings, plus the current one, newest first. */
+  years(): number[] {
+    const rows = this.ctx.storage.sql.exec('SELECT year FROM yearly_pints UNION SELECT year FROM yearly_ratings').toArray();
+    return [...new Set([currentYear(), ...rows.map((row) => row.year as number)])].sort((a, b) => b - a);
+  }
+
+  state(year = currentYear()): CrawlState {
     const sql = this.ctx.storage.sql;
     const pints: CrawlState['pints'] = {};
-    for (const row of sql.exec('SELECT pub, pence, person, at FROM pints')) {
+    for (const row of sql.exec('SELECT pub, pence, person, at FROM yearly_pints WHERE year = ?', year)) {
       pints[row.pub as string] = { pence: row.pence as number, by: row.person as string, at: row.at as number };
     }
     const ratings = sql
-      .exec('SELECT pub, person, category, score FROM ratings')
+      .exec('SELECT pub, person, category, score FROM yearly_ratings WHERE year = ?', year)
       .toArray()
       .map((row) => ({
         pub: row.pub as string,
@@ -54,13 +85,12 @@ export class Crawl extends DurableObject<Env> {
         category: row.category as CategoryId,
         score: row.score as number,
       }));
-    return { pints, ratings };
+    return { year, pints, ratings };
   }
 
   /** Checks a person's PIN, locking them out for a while after too many wrong guesses. */
   checkPin(person: string, pin: string): 'ok' | 'wrong' | 'locked' {
-    // The PIN is the current year, in London.
-    const expected = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric' }).format(new Date());
+    const expected = String(currentYear());
 
     const sql = this.ctx.storage.sql;
     const now = Date.now();
@@ -86,16 +116,18 @@ export class Crawl extends DurableObject<Env> {
   /** Records the price of a pint in a pub; null clears it. */
   setPint(person: string, pub: string, pence: number | null): CrawlState {
     const sql = this.ctx.storage.sql;
-    if (pence === null) sql.exec('DELETE FROM pints WHERE pub = ?', pub);
-    else sql.exec('INSERT OR REPLACE INTO pints (pub, pence, person, at) VALUES (?, ?, ?, ?)', pub, pence, person, Date.now());
+    const year = currentYear();
+    if (pence === null) sql.exec('DELETE FROM yearly_pints WHERE year = ? AND pub = ?', year, pub);
+    else sql.exec('INSERT OR REPLACE INTO yearly_pints (year, pub, pence, person, at) VALUES (?, ?, ?, ?, ?)', year, pub, pence, person, Date.now());
     return this.broadcast();
   }
 
   /** Records one person's score for one category in one pub; 0 clears it. */
   setRating(person: string, pub: string, category: string, score: number): CrawlState {
     const sql = this.ctx.storage.sql;
-    if (score === 0) sql.exec('DELETE FROM ratings WHERE pub = ? AND person = ? AND category = ?', pub, person, category);
-    else sql.exec('INSERT OR REPLACE INTO ratings (pub, person, category, score) VALUES (?, ?, ?, ?)', pub, person, category, score);
+    const year = currentYear();
+    if (score === 0) sql.exec('DELETE FROM yearly_ratings WHERE year = ? AND pub = ? AND person = ? AND category = ?', year, pub, person, category);
+    else sql.exec('INSERT OR REPLACE INTO yearly_ratings (year, pub, person, category, score) VALUES (?, ?, ?, ?, ?)', year, pub, person, category, score);
     return this.broadcast();
   }
 
@@ -148,12 +180,19 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return error(404, 'Not found.');
 
-    // One object holds the whole crawl.
+    // One object holds every year's crawl. (Its name predates per-year storage; changing it would orphan the data.)
     const crawl = env.CRAWL.getByName('sspc-2026');
     const route = `${request.method} ${url.pathname}`;
 
     if (route === 'GET /api/ws') return crawl.fetch(request);
-    if (route === 'GET /api/state') return json(await crawl.state());
+    if (route === 'GET /api/years') return json({ years: await crawl.years() });
+    if (route === 'GET /api/state') {
+      // ?year=2026 reads an earlier crawl; the default is this year's.
+      const year = url.searchParams.get('year');
+      if (year === null) return json(await crawl.state());
+      if (!/^\d{4}$/.test(year)) return error(400, 'Year must be four digits.');
+      return json(await crawl.state(Number(year)));
+    }
 
     if (request.method !== 'POST') return error(404, 'Not found.');
 
