@@ -112,7 +112,7 @@ export function useCrawl() {
         setState(result.data);
         return null;
       }
-      // The PIN was changed on the server: sign out so they can enter the new one.
+      // The PIN is the year, so a remembered one stops working at New Year: sign out to re-enter it.
       if (result.status === 401) signOut();
       return result.data.error ?? 'Could not save.';
     },

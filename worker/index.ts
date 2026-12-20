@@ -4,8 +4,8 @@
 // All data lives in a single SQLite-backed Durable Object, which also holds a WebSocket
 // to every open phone and pushes the full state whenever anything changes.
 //
-// Each person has their own PIN. PINs are a Worker secret called PINS, a JSON object
-// such as {"chris":"1234","roberto":"5678","pete":"9012"} - never commit them.
+// Everyone signs in by picking their name and entering the PIN, which is the current
+// year. It is there to keep strangers from scribbling on the scores, not to be secret.
 import { DurableObject } from 'cloudflare:workers';
 import pubs from '../src/data/pubs.json';
 import participants from '../src/data/participants.json';
@@ -13,7 +13,6 @@ import { CATEGORIES, MAX_PINT_PENCE, MAX_SCORE, type CategoryId, type CrawlState
 
 interface Env {
   CRAWL: DurableObjectNamespace<Crawl>;
-  PINS?: string;
 }
 
 const PUB_IDS = new Set(pubs.map((pub) => pub.id));
@@ -59,15 +58,9 @@ export class Crawl extends DurableObject<Env> {
   }
 
   /** Checks a person's PIN, locking them out for a while after too many wrong guesses. */
-  checkPin(person: string, pin: string): 'ok' | 'wrong' | 'locked' | 'unconfigured' {
-    let pins: Record<string, string>;
-    try {
-      pins = JSON.parse(this.env.PINS ?? '');
-    } catch {
-      return 'unconfigured';
-    }
-    const expected = pins[person];
-    if (typeof expected !== 'string' || !expected) return 'unconfigured';
+  checkPin(person: string, pin: string): 'ok' | 'wrong' | 'locked' {
+    // The PIN is the current year, in London.
+    const expected = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric' }).format(new Date());
 
     const sql = this.ctx.storage.sql;
     const now = Date.now();
@@ -148,7 +141,6 @@ const error = (status: number, message: string) => json({ error: message }, stat
 const PIN_ERRORS = {
   wrong: [401, 'Wrong PIN.'],
   locked: [429, 'Too many wrong PINs. Try again in a few minutes.'],
-  unconfigured: [503, 'PINs have not been set up on the server yet.'],
 } as const;
 
 export default {

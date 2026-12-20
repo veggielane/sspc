@@ -16,7 +16,4 @@
     "bindings": [{ "name": "CRAWL", "class_name": "Crawl" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Crawl"] }]
-
-  // Secret (set in the dashboard or with `npx wrangler secret put PINS`; .dev.vars locally):
-  //   PINS = {"chris":"....","roberto":"....","pete":"...."}
 }
