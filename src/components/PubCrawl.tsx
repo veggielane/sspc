@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActionIcon, Alert, Avatar, Badge, Box, Button, Drawer, Flex, Group, MantineProvider, Modal, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Anchor, Avatar, Badge, Box, Button, Drawer, Flex, Group, Image, MantineProvider, Modal, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import L from 'leaflet';
 import '@mantine/core/styles.css';
@@ -14,6 +14,7 @@ export type Pub = {
   lng: number;
   status: 'open' | 'closed' | 'unknown';
   note?: string;
+  photo?: { src: string; credit: string; license: string; source: string };
   hours?: Partial<Record<Day, string>>;
 };
 
@@ -282,11 +283,23 @@ export default function PubCrawl({
         opened={opened}
         onClose={() => setOpened(false)}
         position={isWide ? 'right' : 'bottom'}
-        size={isWide ? 'sm' : '40%'}
+        size={isWide ? 'sm' : '75%'}
         title={<Text fw={700} size="lg">{selected?.name}</Text>}
       >
         {selected && (
           <Stack gap="sm">
+            {selected.photo && (
+              <Box>
+                <Image src={selected.photo.src} alt={selected.name} h={200} radius="md" fit="cover" />
+                <Text size="xs" c="dimmed" mt={2}>
+                  Photo:{' '}
+                  <Anchor href={selected.photo.source} target="_blank" rel="noopener" inherit>
+                    {selected.photo.credit}
+                  </Anchor>
+                  , {selected.photo.license}, cropped
+                </Text>
+              </Box>
+            )}
             <Text>{selected.address}</Text>
             {selected.status === 'closed' && (
               <Badge color="gray" variant="filled">

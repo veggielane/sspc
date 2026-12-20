@@ -13,6 +13,12 @@
       "fri": "12:00-23:00",
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/lyceum-tavern.jpg",
+      "credit": "Ewan Munro",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lyceum_Tavern,_Strand,_WC2_(2361963460).jpg"
     }
   },
   {
@@ -29,6 +35,12 @@
       "fri": "12:00-23:30",
       "sat": "12:00-23:30",
       "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/chandos.jpg",
+      "credit": "Philafrenzy",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Chandos_pub,_St_Martin%27s_Lane.jpg"
     }
   },
   {
@@ -45,6 +57,12 @@
       "fri": "12:00-23:00",
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/white-horse.jpg",
+      "credit": "Chris Whippet",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_White_Horse,_Soho_-_geograph.org.uk_-_4777171.jpg"
     }
   },
   {
@@ -61,6 +79,12 @@
       "fri": "12:00-23:30",
       "sat": "12:00-23:30",
       "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/duke-of-argyll.jpg",
+      "credit": "Mr Ignavy",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Duke_of_Argyll_-_Brewer_Street_-_geograph.org.uk_-_5487226.jpg"
     }
   },
   {
@@ -79,7 +103,13 @@
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
     },
-    "note": "Probably open, but the latest evidence found is from March 2026. The basement bar opens at 18:00."
+    "note": "Probably open, but the latest evidence found is from March 2026. The basement bar opens at 18:00.",
+    "photo": {
+      "src": "/pubs/glasshouse-stores.jpg",
+      "credit": "Ewan-M",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Glasshouse_Stores,_Soho,_2025-10-06.jpg"
+    }
   },
   {
     "id": "red-lion",
@@ -95,6 +125,12 @@
       "fri": "12:00-23:00",
       "sat": "12:00-23:00",
       "sun": "12:30-22:30"
+    },
+    "photo": {
+      "src": "/pubs/red-lion.jpg",
+      "credit": "Ewan-M",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Red_Lion,_Soho,_W1_-_54728705761.jpg"
     }
   },
   {
@@ -111,6 +147,12 @@
       "fri": "12:00-23:00",
       "sat": "11:00-23:00",
       "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/john-snow.jpg",
+      "credit": "No Swan So Fine",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:John_Snow_pub,_Broadwick_Street,_Soho,_January_2022.jpg"
     }
   },
   {
@@ -128,7 +170,13 @@
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
     },
-    "note": "Hours are from a listing last updated May 2025."
+    "note": "Hours are from a listing last updated May 2025.",
+    "photo": {
+      "src": "/pubs/angel.jpg",
+      "credit": "Roy Katzenberg",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Angel,_St_Giles_High_Street_2023-10-20.jpg"
+    }
   },
   {
     "id": "princess-louise",
@@ -145,7 +193,13 @@
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
     },
-    "note": "The upstairs bar may be closed at times."
+    "note": "The upstairs bar may be closed at times.",
+    "photo": {
+      "src": "/pubs/princess-louise.jpg",
+      "credit": "David",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Princess_Louise_pub,_High_Holborn_-_London_13_Mar_2013.jpg"
+    }
   },
   {
     "id": "crown",
@@ -161,6 +215,12 @@
       "fri": "12:00-23:00",
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/crown.jpg",
+      "credit": "Philafrenzy",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Crown_pub,_New_Oxford_Street.jpg"
     }
   },
   {
@@ -178,7 +238,13 @@
       "sat": "15:00-23:00",
       "sun": "12:00-20:30"
     },
-    "note": "Reopened after its 2024 closure on reduced hours. These hours are from a July 2025 listing and couldn't be confirmed - check before going."
+    "note": "Reopened after its 2024 closure on reduced hours. These hours are from a July 2025 listing and couldn't be confirmed - check before going.",
+    "photo": {
+      "src": "/pubs/bricklayers-arms.jpg",
+      "credit": "Ewan Munro",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bricklayers_Arms,_Fitzrovia,_W1_10_August_2025.jpg"
+    }
   },
   {
     "id": "fitzroy-tavern",
@@ -194,6 +260,12 @@
       "fri": "12:00-23:00",
       "sat": "11:00-23:00",
       "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/fitzroy-tavern.jpg",
+      "credit": "Ewan-M",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fitzroy_Tavern,_Fitzrovia,_W1.jpg"
     }
   },
   {
@@ -212,7 +284,13 @@
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
     },
-    "note": "Probably open, but the latest evidence found is from January 2026. Sunday opening is unconfirmed - one source says closed."
+    "note": "Probably open, but the latest evidence found is from January 2026. Sunday opening is unconfirmed - one source says closed.",
+    "photo": {
+      "src": "/pubs/blue-posts.jpg",
+      "credit": "Ewan-M",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Blue_Posts,_Fitzrovia,_W1_-_2025-09-09.jpg"
+    }
   },
   {
     "id": "champion",
@@ -229,7 +307,13 @@
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
     },
-    "note": "Hours are from a listing last updated October 2025."
+    "note": "Hours are from a listing last updated October 2025.",
+    "photo": {
+      "src": "/pubs/champion.jpg",
+      "credit": "Matthias Baas",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Champion_-_Fitzrovia.jpg"
+    }
   },
   {
     "id": "cock-tavern",
@@ -245,6 +329,12 @@
       "fri": "12:00-23:00",
       "sat": "12:00-23:00",
       "sun": "12:00-22:30"
+    },
+    "photo": {
+      "src": "/pubs/cock-tavern.jpg",
+      "credit": "Steven Brown",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cock_Tavern,_Great_Portland_Street_-_geograph.org.uk_-_7963881.jpg"
     }
   },
   {
@@ -263,7 +353,13 @@
       "sat": "12:00-23:00",
       "sun": "closed"
     },
-    "note": "Probably open, but the latest evidence found is from May 2026. Sunday is unconfirmed - some sources say 12:00-22:30."
+    "note": "Probably open, but the latest evidence found is from May 2026. Sunday is unconfirmed - some sources say 12:00-22:30.",
+    "photo": {
+      "src": "/pubs/yorkshire-grey.jpg",
+      "credit": "Ewan-M",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Yorkshire_Grey,_Fitzrovia,_2025-10-31.jpg"
+    }
   },
   {
     "id": "horse-and-groom",
@@ -279,6 +375,12 @@
       "fri": "12:00-23:00",
       "sat": "12:00-23:00",
       "sun": "closed"
+    },
+    "photo": {
+      "src": "/pubs/horse-and-groom.jpg",
+      "credit": "No Swan So Fine",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Horse_and_Groom,_128_Great_Portland_Street,_Westminster,_May_2023.jpg"
     }
   },
   {
@@ -295,6 +397,12 @@
       "fri": "12:00-23:00",
       "sat": "12:00-23:00",
       "sun": "12:00-22:00"
+    },
+    "photo": {
+      "src": "/pubs/angel-in-the-fields.jpg",
+      "credit": "Ian S",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Angel_in_the_Fields,_Marylebone_-_geograph.org.uk_-_2234772.jpg"
     }
   }
 ]

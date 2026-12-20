@@ -18,6 +18,15 @@ const pubs = defineCollection({
     // 'closed' pubs are shown on the map but left out of the walking route.
     status: z.enum(['open', 'closed', 'unknown']).default('open'),
     note: z.string().optional(),
+    // Photo in public/pubs, from Wikimedia Commons; the licences require the credit to be shown.
+    photo: z
+      .object({
+        src: z.string(),
+        credit: z.string(),
+        license: z.string(),
+        source: z.string().url(),
+      })
+      .optional(),
     // Opening hours per day, e.g. "12:00-23:00" or "closed".
     hours: z
       .object({
