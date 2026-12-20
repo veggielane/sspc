@@ -24,6 +24,7 @@ export function PubMap({
   routes,
   visited,
   nextId,
+  locate = true,
   onSelect,
 }: {
   pubs: Pub[];
@@ -32,6 +33,8 @@ export function PubMap({
   visited: Set<string>;
   /** The next stop, which gets a ring round its pin. */
   nextId: string | null;
+  /** Show the viewer's own position. Off in the guest view, which has no use for it. */
+  locate?: boolean;
   onSelect: (pub: Pub) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -115,7 +118,7 @@ export function PubMap({
       setLocationError(window.isSecureContext ? e.message : 'Location needs a secure (https) connection.');
     });
 
-    map.locate({ watch: true, enableHighAccuracy: true });
+    if (locate) map.locate({ watch: true, enableHighAccuracy: true });
     mapRef.current = map;
 
     return () => {
@@ -124,7 +127,7 @@ export function PubMap({
       map.stopLocate();
       map.remove();
     };
-  }, [pubs, routes]);
+  }, [pubs, routes, locate]);
 
   // Recolour the pins as pubs are checked in to; the next stop sits on top of its neighbours.
   const visitedKey = [...visited].sort().join(',');
@@ -157,6 +160,7 @@ export function PubMap({
         </Alert>
       )}
 
+      {locate && (
       <ActionIcon
         variant="default"
         size="xl"
@@ -175,6 +179,7 @@ export function PubMap({
           <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
         </svg>
       </ActionIcon>
+      )}
     </Box>
   );
 }

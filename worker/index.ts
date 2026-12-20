@@ -1,5 +1,5 @@
-// Cloudflare Worker for the crawl's shared data: pint prices, ratings, check-ins, notes
-// and the day's schedule. The static site is served from ./dist; this only handles /api/*.
+// Cloudflare Worker for the crawl's shared data: pint prices, half-pint counts, ratings,
+// check-ins, notes and the day's schedule. The static site is served from ./dist; this only handles /api/*.
 //
 // All data lives in a single SQLite-backed Durable Object, which also holds a WebSocket
 // to every open phone and pushes the full state whenever anything changes.
@@ -53,6 +53,10 @@ export class Crawl extends DurableObject<Env> {
       );
       CREATE TABLE IF NOT EXISTS yearly_notes (
         year INTEGER NOT NULL, pub TEXT NOT NULL, person TEXT NOT NULL, text TEXT NOT NULL,
+        PRIMARY KEY (year, pub, person)
+      );
+      CREATE TABLE IF NOT EXISTS yearly_drinks (
+        year INTEGER NOT NULL, pub TEXT NOT NULL, person TEXT NOT NULL, halves INTEGER NOT NULL,
         PRIMARY KEY (year, pub, person)
       );
       CREATE TABLE IF NOT EXISTS yearly_settings (
@@ -122,13 +126,18 @@ export class Crawl extends DurableObject<Env> {
       .toArray()
       .map((row) => ({ pub: row.pub as string, person: row.person as string, text: row.text as string }));
 
+    const drinks = sql
+      .exec('SELECT pub, person, halves FROM yearly_drinks WHERE year = ?', year)
+      .toArray()
+      .map((row) => ({ pub: row.pub as string, person: row.person as string, halves: row.halves as number }));
+
     const schedule = { ...DEFAULT_SCHEDULE };
     for (const row of sql.exec('SELECT key, value FROM yearly_settings WHERE year = ?', year)) {
       if (row.key === 'start') schedule.start = row.value as string;
       if (row.key === 'minutesPerPub') schedule.minutesPerPub = Number(row.value);
     }
 
-    return { year, pints, ratings, visits, notes, schedule };
+    return { year, pints, ratings, visits, notes, drinks, schedule };
   }
 
   /** Checks a person's PIN, locking them out for a while after too many wrong guesses. */
@@ -212,6 +221,17 @@ export class Crawl extends DurableObject<Env> {
         }
         break;
       }
+
+      case 'halves':
+        if (change.halves === 0) {
+          sql.exec('DELETE FROM yearly_drinks WHERE year = ? AND pub = ? AND person = ?', year, change.pub, person);
+        } else {
+          sql.exec(
+            'INSERT OR REPLACE INTO yearly_drinks (year, pub, person, halves) VALUES (?, ?, ?, ?)',
+            year, change.pub, person, change.halves,
+          );
+        }
+        break;
 
       case 'schedule':
         sql.exec("INSERT OR REPLACE INTO yearly_settings (year, key, value) VALUES (?, 'start', ?)", year, change.start);

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  ActionIcon,
   Alert,
   Box,
   Button,
@@ -15,7 +16,7 @@ import {
   Textarea,
   UnstyledButton,
 } from '@mantine/core';
-import { CATEGORIES, DRINK, MAX_NOTE_LENGTH, MAX_PINT_PENCE, MAX_SCORE } from '../lib/scoring';
+import { CATEGORIES, DRINK, MAX_HALVES, MAX_NOTE_LENGTH, MAX_PINT_PENCE, MAX_SCORE } from '../lib/scoring';
 import { formatPrice, pubScore, type Participant } from '../lib/crawl';
 import type { Crawl } from './useCrawl';
 
@@ -317,6 +318,40 @@ export function PubScores({
           </Button>
         </Group>
       )}
+
+      <Text size="sm" fw={700} mt="xs">
+        Half pints
+      </Text>
+      {participants.map((person) => {
+        const mine = person.id === session?.person;
+        const halves = (state.drinks ?? []).find((drink) => drink.pub === pubId && drink.person === person.id)?.halves ?? 0;
+        const set = async (next: number) => setError(await crawl.change({ type: 'halves', pub: pubId, halves: next }));
+        return (
+          <Flex key={person.id} align="center" gap="sm" mih={mine ? 40 : 24}>
+            <Text size="sm" w={72} fw={mine ? 700 : 400} c={mine ? undefined : 'dimmed'}>
+              {mine ? 'You' : person.name}
+            </Text>
+            {mine && (
+              <ActionIcon variant="default" size="lg" radius="xl" aria-label="One fewer half pint" disabled={halves === 0} onClick={() => set(halves - 1)}>
+                −
+              </ActionIcon>
+            )}
+            <Text size={mine ? 'lg' : 'sm'} fw={700} miw={mine ? 28 : undefined} ta="center" c={halves ? undefined : 'dimmed'}>
+              {halves}
+            </Text>
+            {mine && (
+              <ActionIcon variant="filled" color="red.9" size="lg" radius="xl" aria-label="One more half pint" disabled={halves >= MAX_HALVES} onClick={() => set(halves + 1)}>
+                +
+              </ActionIcon>
+            )}
+            {halves > 0 && (
+              <Text size="xs" c="dimmed">
+                = {halves / 2} {halves === 2 ? 'pint' : 'pints'}
+              </Text>
+            )}
+          </Flex>
+        );
+      })}
 
       <Flex justify="space-between" align="center" mt="xs">
         <Text size="sm" fw={700}>

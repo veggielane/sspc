@@ -19,6 +19,9 @@ export const MAX_PINT_PENCE = 2000;
 
 export const MAX_NOTE_LENGTH = 280;
 
+/** Most half pints one person can log in one pub, to catch a stuck finger. */
+export const MAX_HALVES = 20;
+
 /** The plan for the day: when the first pint is, and how long to spend in each pub. */
 export type Schedule = { start: string; minutesPerPub: number };
 export const DEFAULT_SCHEDULE: Schedule = { start: '12:00', minutesPerPub: 30 };
@@ -27,6 +30,8 @@ export type Pint = { pence: number; by: string; at: number };
 export type Rating = { pub: string; person: string; category: CategoryId; score: number };
 export type Visit = { at: number; by: string };
 export type Note = { pub: string; person: string; text: string };
+/** How many half pints one person has had in one pub. */
+export type Drink = { pub: string; person: string; halves: number };
 
 /** Everything recorded on one year's crawl; sent in full to every phone whenever it changes. */
 export type CrawlState = {
@@ -36,6 +41,7 @@ export type CrawlState = {
   /** When the group arrived at each pub. */
   visits: Record<string, Visit>;
   notes: Note[];
+  drinks: Drink[];
   schedule: Schedule;
 };
 
@@ -45,6 +51,7 @@ export type Change =
   | { type: 'rating'; pub: string; category: CategoryId; score: number }
   | { type: 'visit'; pub: string; visited: boolean; at: number }
   | { type: 'note'; pub: string; text: string }
+  | { type: 'halves'; pub: string; halves: number }
   | { type: 'schedule'; start: string; minutesPerPub: number };
 
 /** Returns what is wrong with a change, or null if it is fine. Used by the Worker; pub ids are checked there. */
@@ -65,6 +72,10 @@ export function invalidChange(change: Change): string | null {
       return typeof change.text === 'string' && change.text.length <= MAX_NOTE_LENGTH
         ? null
         : `Notes can be up to ${MAX_NOTE_LENGTH} characters.`;
+    case 'halves':
+      return Number.isInteger(change.halves) && change.halves >= 0 && change.halves <= MAX_HALVES
+        ? null
+        : `Half pints are whole numbers from 0 to ${MAX_HALVES}.`;
     case 'schedule':
       if (typeof change.start !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(change.start)) return 'Start time must look like 12:00.';
       return Number.isInteger(change.minutesPerPub) && change.minutesPerPub >= 5 && change.minutesPerPub <= 180
@@ -104,6 +115,11 @@ export function applyChange(state: CrawlState, change: Change, person: string): 
       const notes = state.notes.filter((note) => !(note.pub === change.pub && note.person === person));
       if (change.text.trim()) notes.push({ pub: change.pub, person, text: change.text.trim() });
       return { ...state, notes };
+    }
+    case 'halves': {
+      const drinks = (state.drinks ?? []).filter((drink) => !(drink.pub === change.pub && drink.person === person));
+      if (change.halves > 0) drinks.push({ pub: change.pub, person, halves: change.halves });
+      return { ...state, drinks };
     }
     case 'schedule':
       return { ...state, schedule: { start: change.start, minutesPerPub: change.minutesPerPub } };

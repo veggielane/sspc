@@ -50,12 +50,14 @@ async function post(path: string, body: unknown): Promise<{ ok: boolean; status:
  * Works offline: the last known state is remembered on the phone, and changes made without
  * signal are shown straight away, queued, and sent when the connection comes back.
  * `state` is null only if nothing has ever been loaded on this phone.
+ *
+ * `readOnly` (the guest view) never signs in, so nothing can be changed.
  */
-export function useCrawl() {
+export function useCrawl({ readOnly = false }: { readOnly?: boolean } = {}) {
   const [server, setServer] = useState<CrawlState | null>(() => load<CrawlState | null>(STATE_KEY, null));
   const [outbox, setOutbox] = useState<Pending[]>(() => load<Pending[]>(OUTBOX_KEY, []));
   const [online, setOnline] = useState(false);
-  const [session, setSession] = useState<Session | null>(() => load<Session | null>(SESSION_KEY, null));
+  const [session, setSession] = useState<Session | null>(() => (readOnly ? null : load<Session | null>(SESSION_KEY, null)));
 
   const receive = useCallback((next: CrawlState) => {
     setServer(next);

@@ -156,8 +156,16 @@ function summarise(state: CrawlState, pubs: Pub[], routes: Route[], participants
     }
     const scores = [...byPub].map(([pub, values]) => ({ pub, score: values.reduce((sum, value) => sum + value, 0) / values.length }));
     scores.sort((a, b) => b.score - a.score);
+    // Half pints drunk, and what they cost at each pub's recorded pint price.
+    const drinks = (state.drinks ?? []).filter((drink) => drink.person === person.id);
+    const halves = drinks.reduce((sum, drink) => sum + drink.halves, 0);
+    const spentPence = drinks.reduce((sum, drink) => sum + (drink.halves * (state.pints[drink.pub]?.pence ?? 0)) / 2, 0);
+    const unpriced = drinks.some((drink) => !state.pints[drink.pub]);
     return {
       person,
+      halves,
+      spentPence,
+      unpriced,
       rated: scores.length,
       average: scores.length ? scores.reduce((sum, row) => sum + row.score, 0) / scores.length : null,
       favourite: scores[0] ? nameOf(scores[0].pub) : null,
@@ -180,6 +188,7 @@ function summarise(state: CrawlState, pubs: Pub[], routes: Route[], participants
     totalPence,
     pricedCount: priced.length,
     people,
+    halves: people.reduce((sum, row) => sum + row.halves, 0),
   };
 }
 
@@ -220,6 +229,7 @@ export function SummaryModal({
     if (summary.dearest) lines.push(`Dearest pint: ${formatPrice(summary.dearest.pence)} at ${summary.dearest.pub.name}`);
     if (summary.averagePence) lines.push(`Average pint: ${formatPrice(Math.round(summary.averagePence))}`);
     for (const row of summary.people) {
+      if (row.halves) lines.push(`${row.person.name}: ${row.halves} halves (${row.halves / 2} pints), ${formatPrice(Math.round(row.spentPence))}`);
       if (row.average !== null) {
         lines.push(`${row.person.name}: average ${row.average.toFixed(1)}, favourite ${row.favourite}${row.least ? `, least favourite ${row.least}` : ''}`);
       }
@@ -294,6 +304,30 @@ export function SummaryModal({
               summary.pricedCount ? `${formatPrice(summary.totalPence)} each (${summary.pricedCount} pubs)` : null,
             )}
           </Stack>
+          {summary.halves > 0 && (
+            <Stack gap={4}>
+              <Text size="sm" fw={700}>
+                Half pints
+              </Text>
+              {summary.people.map((row) => (
+                <Flex justify="space-between" gap="md" key={row.person.id}>
+                  <Text size="sm" c="dimmed">
+                    {row.person.name}
+                  </Text>
+                  <Text size="sm" fw={600} ta="right">
+                    {row.halves} {row.halves === 1 ? 'half' : 'halves'} ({row.halves / 2} {row.halves === 2 ? 'pint' : 'pints'}) ·{' '}
+                    {formatPrice(Math.round(row.spentPence))}
+                    {row.unpriced && '+'}
+                  </Text>
+                </Flex>
+              ))}
+              {summary.people.some((row) => row.unpriced) && (
+                <Text size="xs" c="dimmed">
+                  + means some of those halves were in pubs with no price recorded.
+                </Text>
+              )}
+            </Stack>
+          )}
           {summary.people.some((row) => row.average !== null) && (
             <Stack gap={6}>
               <Text size="sm" fw={700}>

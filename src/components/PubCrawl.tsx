@@ -49,10 +49,13 @@ export default function PubCrawl({
   pubs,
   routes,
   participants,
+  guest = false,
 }: {
   pubs: Pub[];
   routes: Route[];
   participants: Participant[];
+  /** The read-only view at /guest, for people following along: no sign-in, nothing can be changed. */
+  guest?: boolean;
 }) {
   // Keep the last selected pub while the drawer animates closed.
   const [selected, setSelected] = useState<Pub | null>(null);
@@ -61,7 +64,7 @@ export default function PubCrawl({
   const isWide = useMediaQuery('(min-width: 48em)');
 
   // Everything recorded on the crawl, shared live between everyone's phones.
-  const crawl = useCrawl();
+  const crawl = useCrawl({ readOnly: guest });
   const { state, session } = crawl;
 
   // Re-estimate arrival times every minute, so the plan slips with you if you linger.
@@ -110,6 +113,29 @@ export default function PubCrawl({
   const closeDialog = () => setDialog(null);
   const me = participants.find((person) => person.id === session?.person);
 
+  // For the guest view: the pub the group reached most recently.
+  const lastVisited = stops
+    .filter((stop) => stop.visited)
+    .sort((a, b) => (state?.visits[b.pub.id]?.at ?? 0) - (state?.visits[a.pub.id]?.at ?? 0))[0];
+
+  // Sends the read-only link to someone who wants to follow along.
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  const shareGuestLink = async () => {
+    const url = new URL('/guest', location.href).href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Sam Smith Pub Crawl 2026', text: 'Follow the pub crawl live', url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setShareNote('Guest link copied — paste it into a message.');
+    } catch {
+      // Cancelling the share sheet lands here too; only speak up if copying is impossible.
+      if (!navigator.share) setShareNote(url);
+    }
+    setTimeout(() => setShareNote(null), 6000);
+  };
+
   return (
     <MantineProvider>
       <Flex direction="column" h="100dvh">
@@ -131,12 +157,26 @@ export default function PubCrawl({
                 <Menu.Item onClick={() => setDialog('summary')}>Summary</Menu.Item>
                 <Menu.Item onClick={() => setDialog('compare')}>Compare years</Menu.Item>
                 <Menu.Item onClick={() => setDialog('about')}>About</Menu.Item>
-                <Menu.Divider />
-                <Menu.Item onClick={() => setDialog('signIn')}>{me ? `Signed in as ${me.name}` : 'Sign in'}</Menu.Item>
+                {!guest && (
+                  <>
+                    <Menu.Divider />
+                    <Menu.Item onClick={shareGuestLink}>Share guest link</Menu.Item>
+                    <Menu.Item onClick={() => setDialog('signIn')}>{me ? `Signed in as ${me.name}` : 'Sign in'}</Menu.Item>
+                  </>
+                )}
               </Menu.Dropdown>
             </Menu>
+            {guest && (
+              <Badge color="#3A2203" variant="filled">
+                Guest
+              </Badge>
+            )}
             {/* Tap to sign in (or out). Whoever is signed in on this phone gets a dark ring. */}
-            <UnstyledButton onClick={() => setDialog('signIn')} aria-label={session ? 'Signed in — tap to sign out' : 'Sign in'}>
+            <UnstyledButton
+              onClick={() => !guest && setDialog('signIn')}
+              aria-label={guest ? 'The crawlers' : session ? 'Signed in — tap to sign out' : 'Sign in'}
+              style={{ cursor: guest ? 'default' : undefined }}
+            >
               <Avatar.Group>
                 {participants.map((person) => {
                   const isMe = session?.person === person.id;
@@ -159,7 +199,22 @@ export default function PubCrawl({
 
         {/* Where to go next, with one tap to navigate there. */}
         <Flex bg="#3A2203" c="white" px="md" py={6} align="center" justify="space-between" gap="sm">
-          {next ? (
+          {guest ? (
+            // Guests see where the group is, not where to walk next.
+            <UnstyledButton onClick={() => (lastVisited ?? next) && openPub((lastVisited ?? next)!.pub.id)} flex={1} miw={0} c="white">
+              <Text size="xs" fw={700} c="#E9A21B">
+                {crawl.online ? 'LIVE' : 'LAST KNOWN'} · {visitedCount} OF {stops.length} PUBS
+              </Text>
+              <Text size="sm" fw={700} truncate>
+                {lastVisited
+                  ? `${next ? 'Reached' : 'Finished at'} ${lastVisited.pub.name} at ${formatClock(lastVisited.arrive)}`
+                  : 'Not started yet'}
+              </Text>
+              <Text size="xs" c="gray.4" truncate>
+                {next ? `Next: ${next.pub.name}, about ${formatClock(next.arrive)}` : 'Crawl complete'}
+              </Text>
+            </UnstyledButton>
+          ) : next ? (
             <>
               <UnstyledButton onClick={() => openPub(next.pub.id)} flex={1} miw={0} c="white">
                 <Text size="xs" fw={700} c="#E9A21B">
@@ -196,6 +251,11 @@ export default function PubCrawl({
           )}
         </Flex>
         <Progress value={stops.length ? (visitedCount / stops.length) * 100 : 0} size={4} radius={0} color="green.6" aria-label="Pubs visited" />
+        {shareNote && (
+          <Text size="xs" bg="green.8" c="white" ta="center" py={2}>
+            {shareNote}
+          </Text>
+        )}
         {state && (!crawl.online || crawl.pending > 0) && (
           <Text size="xs" bg="orange.6" c="white" ta="center" py={2}>
             {crawl.pending > 0
@@ -209,6 +269,7 @@ export default function PubCrawl({
           routes={routes}
           visited={visited}
           nextId={next?.pub.id ?? null}
+          locate={!guest}
           onSelect={(pub) => {
             setSelected(pub);
             setOpened(true);
@@ -291,7 +352,7 @@ export default function PubCrawl({
                 Check-ins, prices and ratings aren't available right now.
               </Text>
             )}
-            {state && !session && (
+            {state && !session && !guest && (
               <Button variant="light" color="red" onClick={() => setDialog('signIn')}>
                 Sign in to check in and rate
               </Button>
