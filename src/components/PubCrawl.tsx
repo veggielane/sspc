@@ -229,18 +229,19 @@ export default function PubCrawl({
   return (
     <MantineProvider>
       <Flex direction="column" h="100dvh">
-        <Flex component="header" bg="red.9" c="white" px="md" py="xs" align="center" justify="space-between" gap="xs" wrap="wrap">
+        {/* Lager gold, with dark brown text for contrast. */}
+        <Flex component="header" bg="#E9A21B" c="#3A2203" px="md" py="xs" align="center" justify="space-between" gap="xs" wrap="wrap">
           <Title order={1} size="h4">
             Sam Smith Pub Crawl 2026
           </Title>
           <Group gap="sm" wrap="nowrap">
-            <Button variant="white" color="red.9" size="compact-sm" onClick={() => setLeaderboardOpened(true)}>
+            <Button variant="white" color="#3A2203" size="compact-sm" onClick={() => setLeaderboardOpened(true)}>
               Leaderboard
             </Button>
-            <Button variant="white" color="red.9" size="compact-sm" onClick={() => setAboutOpened(true)}>
+            <Button variant="white" color="#3A2203" size="compact-sm" onClick={() => setAboutOpened(true)}>
               About
             </Button>
-            {/* Tap to sign in (or out). Whoever is signed in on this phone gets a white ring. */}
+            {/* Tap to sign in (or out). Whoever is signed in on this phone gets a dark ring. */}
             <UnstyledButton
               onClick={() => setSignInOpened(true)}
               aria-label={crawl.session ? 'Signed in — tap to sign out' : 'Sign in'}
@@ -256,7 +257,7 @@ export default function PubCrawl({
                       variant="filled"
                       size="md"
                       title={person.name}
-                      style={{ border: me ? '3px solid #fff' : undefined, opacity: crawl.session && !me ? 0.6 : 1, zIndex: me ? 1 : undefined }}
+                      style={{ border: me ? '3px solid #3A2203' : undefined, opacity: crawl.session && !me ? 0.6 : 1, zIndex: me ? 1 : undefined }}
                     />
                   );
                 })}
