@@ -199,25 +199,7 @@ export function useCrawl() {
     [session, settle, flush, updateOutbox],
   );
 
-  /** Uploads a photo (a data: URL). Needs a connection - photos are too big to queue. */
-  const addPhoto = useCallback(
-    async (pub: string, image: string): Promise<string | null> => {
-      if (!session) return 'Sign in first.';
-      const result = await post('/api/photo', { ...session, pub, image });
-      return result.status === 0 ? 'No signal — try the photo again when you have a connection.' : settle(result);
-    },
-    [session, settle],
-  );
-
-  const deletePhoto = useCallback(
-    async (id: number): Promise<string | null> => {
-      if (!session) return 'Sign in first.';
-      return settle(await post('/api/photo/delete', { ...session, id }));
-    },
-    [session, settle],
-  );
-
-  return { state, online, pending: outbox.length, session, signIn, signOut, change, addPhoto, deletePhoto };
+  return { state, online, pending: outbox.length, session, signIn, signOut, change };
 }
 
 export type Crawl = ReturnType<typeof useCrawl>;

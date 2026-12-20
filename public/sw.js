@@ -3,7 +3,7 @@
 // - The page and its scripts, styles and pub photos are cached as they are loaded.
 // - Map tiles you have looked at are cached too, so the area you've viewed still draws offline.
 // - /api is never cached here; the page itself remembers the last scores and queues changes.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`;
 const TILES = `tiles-${VERSION}`;
 const MAX_TILES = 1500;
@@ -95,11 +95,8 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.origin !== self.location.origin) return;
 
-  // Crawl photos never change once uploaded; everything else under /api must be live.
-  if (url.pathname.startsWith('/api/')) {
-    if (url.pathname.startsWith('/api/photo/')) event.respondWith(cacheFirst(request, SHELL));
-    return;
-  }
+  // Scores must always be live; the page itself remembers the last ones for offline use.
+  if (url.pathname.startsWith('/api/')) return;
 
   // Astro's built files have a hash in their name, so a cached copy is always the right one.
   if (url.pathname.startsWith('/_astro/')) {

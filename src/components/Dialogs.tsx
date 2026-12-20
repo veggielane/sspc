@@ -180,7 +180,6 @@ function summarise(state: CrawlState, pubs: Pub[], routes: Route[], participants
     totalPence,
     pricedCount: priced.length,
     people,
-    photos: state.photos.length,
   };
 }
 
@@ -294,7 +293,6 @@ export function SummaryModal({
               'A pint in every priced pub',
               summary.pricedCount ? `${formatPrice(summary.totalPence)} each (${summary.pricedCount} pubs)` : null,
             )}
-            {fact('Photos', summary.photos ? String(summary.photos) : null)}
           </Stack>
           {summary.people.some((row) => row.average !== null) && (
             <Stack gap={6}>

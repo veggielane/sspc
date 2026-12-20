@@ -6,7 +6,7 @@ Sam Smith Pub Crawl
 - Map of the crawl with walking routes, pub photos, opening hours and Google Maps navigation.
 - Check in at each pub; the map and the "next stop" bar follow your progress.
 - A schedule that estimates when you'll reach each pub and warns if it will be shut.
-- Pint prices (Pure Brewed Lager only), ratings, notes and photos per pub, shared live between phones.
+- Pint prices (Pure Brewed Lager only), ratings and notes per pub, shared live between phones.
 - Leaderboard, end-of-crawl summary, and year-on-year comparison - everything is stored per year.
 - Installable on a phone ("Add to Home Screen") and usable without signal; changes made offline are sent later.
 

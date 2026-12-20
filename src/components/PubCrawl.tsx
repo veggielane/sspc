@@ -36,7 +36,7 @@ import {
 } from '../lib/crawl';
 import { AboutModal, CompareModal, ScheduleModal, SummaryModal } from './Dialogs';
 import { PubMap } from './PubMap';
-import { CheckIn, PubPhotos } from './PubExtras';
+import { CheckIn } from './PubExtras';
 import { LeaderboardModal, PubScores, SignInModal } from './Scores';
 import { useCrawl } from './useCrawl';
 
@@ -284,18 +284,16 @@ export default function PubCrawl({
               <>
                 <Divider />
                 <PubScores pubId={selected.id} crawl={crawl} participants={participants} />
-                <Divider />
-                <PubPhotos pubId={selected.id} crawl={crawl} participants={participants} />
               </>
             )}
             {!state && (
               <Text size="sm" c="dimmed">
-                Check-ins, prices, ratings and photos aren't available right now.
+                Check-ins, prices and ratings aren't available right now.
               </Text>
             )}
             {state && !session && (
               <Button variant="light" color="red" onClick={() => setDialog('signIn')}>
-                Sign in to check in, rate and add photos
+                Sign in to check in and rate
               </Button>
             )}
             <Divider />

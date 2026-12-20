@@ -19,11 +19,6 @@ export const MAX_PINT_PENCE = 2000;
 
 export const MAX_NOTE_LENGTH = 280;
 
-/** Photos are shrunk on the phone before upload; this is the most the server accepts. */
-export const MAX_PHOTO_BYTES = 1_500_000;
-export const MAX_PHOTOS_PER_PERSON_PER_PUB = 6;
-export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
 /** The plan for the day: when the first pint is, and how long to spend in each pub. */
 export type Schedule = { start: string; minutesPerPub: number };
 export const DEFAULT_SCHEDULE: Schedule = { start: '12:00', minutesPerPub: 30 };
@@ -32,7 +27,6 @@ export type Pint = { pence: number; by: string; at: number };
 export type Rating = { pub: string; person: string; category: CategoryId; score: number };
 export type Visit = { at: number; by: string };
 export type Note = { pub: string; person: string; text: string };
-export type PhotoInfo = { id: number; pub: string; person: string; at: number };
 
 /** Everything recorded on one year's crawl; sent in full to every phone whenever it changes. */
 export type CrawlState = {
@@ -42,7 +36,6 @@ export type CrawlState = {
   /** When the group arrived at each pub. */
   visits: Record<string, Visit>;
   notes: Note[];
-  photos: PhotoInfo[];
   schedule: Schedule;
 };
 
