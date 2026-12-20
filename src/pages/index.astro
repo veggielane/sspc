@@ -1,0 +1,32 @@
+---
+import { getCollection, type CollectionKey } from 'astro:content';
+import PubCrawl from '../components/PubCrawl.tsx';
+
+// Entries come back in no particular order; `order` is their position in the JSON file.
+async function inFileOrder<K extends CollectionKey>(collection: K) {
+  const entries = await getCollection(collection);
+  return entries
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(({ id, data: { order, ...data } }) => ({ id, ...data }));
+}
+
+// The order of pubs.json is the crawl order: the first pub is the start.
+const pubs = await inFileOrder('pubs');
+const routes = await inFileOrder('routes');
+const participants = await inFileOrder('participants');
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Sam Smith Pub Crawl 2026</title>
+	</head>
+	<body>
+		<!-- Leaflet needs the browser, so this island renders client-side only. -->
+		<PubCrawl client:only="react" pubs={pubs} routes={routes} participants={participants} />
+	</body>
+</html>

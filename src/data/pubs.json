@@ -1,0 +1,300 @@
+[
+  {
+    "id": "lyceum-tavern",
+    "name": "The Lyceum Tavern",
+    "address": "354 Strand, London WC2R 0HS",
+    "lat": 51.5113084,
+    "lng": -0.1195888,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    }
+  },
+  {
+    "id": "chandos",
+    "name": "The Chandos",
+    "address": "29 St Martin's Ln, London WC2N 4ER",
+    "lat": 51.5095776,
+    "lng": -0.1268124,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:30",
+      "sat": "12:00-23:30",
+      "sun": "12:00-22:30"
+    }
+  },
+  {
+    "id": "white-horse",
+    "name": "The White Horse",
+    "address": "45 Rupert St, London W1D 7PB",
+    "lat": 51.5118656,
+    "lng": -0.1335052,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    }
+  },
+  {
+    "id": "duke-of-argyll",
+    "name": "The Duke of Argyll",
+    "address": "37 Brewer St, London W1F 0RY",
+    "lat": 51.5118863,
+    "lng": -0.1346748,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:30",
+      "sat": "12:00-23:30",
+      "sun": "12:00-22:30"
+    }
+  },
+  {
+    "id": "glasshouse-stores",
+    "name": "The Glasshouse Stores",
+    "address": "55 Brewer St, London W1F 9UJ",
+    "lat": 51.5115247,
+    "lng": -0.1354278,
+    "status": "unknown",
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    },
+    "note": "Probably open, but the latest evidence found is from March 2026. The basement bar opens at 18:00."
+  },
+  {
+    "id": "red-lion",
+    "name": "The Red Lion",
+    "address": "14 Kingly St, London W1B 5PR",
+    "lat": 51.5125737,
+    "lng": -0.1391671,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:30-22:30"
+    }
+  },
+  {
+    "id": "john-snow",
+    "name": "The John Snow",
+    "address": "39 Broadwick St, London W1F 9QJ",
+    "lat": 51.5132652,
+    "lng": -0.1366035,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "11:00-23:00",
+      "sun": "12:00-22:30"
+    }
+  },
+  {
+    "id": "angel",
+    "name": "The Angel",
+    "address": "61 St Giles High St, London WC2H 8LE",
+    "lat": 51.5155128,
+    "lng": -0.1278814,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    },
+    "note": "Hours are from a listing last updated May 2025."
+  },
+  {
+    "id": "princess-louise",
+    "name": "The Princess Louise",
+    "address": "208 High Holborn, London WC1V 7EP",
+    "lat": 51.5173491,
+    "lng": -0.121591,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    },
+    "note": "The upstairs bar may be closed at times."
+  },
+  {
+    "id": "crown",
+    "name": "The Crown",
+    "address": "51 New Oxford St, London WC1A 1BL",
+    "lat": 51.5168989,
+    "lng": -0.1264142,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    }
+  },
+  {
+    "id": "bricklayers-arms",
+    "name": "The Bricklayers Arms",
+    "address": "31 Gresse St, London W1T 1QS",
+    "lat": 51.5177954,
+    "lng": -0.1333544,
+    "hours": {
+      "mon": "closed",
+      "tue": "closed",
+      "wed": "17:00-23:00",
+      "thu": "17:00-23:00",
+      "fri": "17:00-23:00",
+      "sat": "15:00-23:00",
+      "sun": "12:00-20:30"
+    },
+    "note": "Reopened after its 2024 closure on reduced hours. These hours are from a July 2025 listing and couldn't be confirmed - check before going."
+  },
+  {
+    "id": "fitzroy-tavern",
+    "name": "The Fitzroy Tavern",
+    "address": "16 Charlotte St, London W1T 2LY",
+    "lat": 51.5186551,
+    "lng": -0.1346763,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "11:00-23:00",
+      "sun": "12:00-22:30"
+    }
+  },
+  {
+    "id": "blue-posts",
+    "name": "The Blue Posts",
+    "address": "81 Newman St, London W1T 3ET",
+    "lat": 51.5170168,
+    "lng": -0.135393,
+    "status": "unknown",
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    },
+    "note": "Probably open, but the latest evidence found is from January 2026. Sunday opening is unconfirmed - one source says closed."
+  },
+  {
+    "id": "champion",
+    "name": "The Champion",
+    "address": "12-13 Wells St, London W1T 3PA",
+    "lat": 51.5168459,
+    "lng": -0.137333,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    },
+    "note": "Hours are from a listing last updated October 2025."
+  },
+  {
+    "id": "cock-tavern",
+    "name": "The Cock Tavern",
+    "address": "27 Great Portland St, London W1W 8QE",
+    "lat": 51.516769,
+    "lng": -0.1413796,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+    }
+  },
+  {
+    "id": "yorkshire-grey",
+    "name": "The Yorkshire Grey",
+    "address": "46 Langham St, London W1W 7AX",
+    "lat": 51.518963,
+    "lng": -0.1413845,
+    "status": "unknown",
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "closed"
+    },
+    "note": "Probably open, but the latest evidence found is from May 2026. Sunday is unconfirmed - some sources say 12:00-22:30."
+  },
+  {
+    "id": "horse-and-groom",
+    "name": "The Horse & Groom",
+    "address": "128 Great Portland St, London W1W 6PS",
+    "lat": 51.5198498,
+    "lng": -0.1424747,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "closed"
+    }
+  },
+  {
+    "id": "angel-in-the-fields",
+    "name": "The Angel in the Fields",
+    "address": "37 Thayer St, London W1U 2QY",
+    "lat": 51.5180556,
+    "lng": -0.1513889,
+    "hours": {
+      "mon": "12:00-23:00",
+      "tue": "12:00-23:00",
+      "wed": "12:00-23:00",
+      "thu": "12:00-23:00",
+      "fri": "12:00-23:00",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:00"
+    }
+  }
+]
