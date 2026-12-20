@@ -5,7 +5,7 @@ import L from 'leaflet';
 import '@mantine/core/styles.css';
 import 'leaflet/dist/leaflet.css';
 import './PubCrawl.css';
-import { PubScores, SignInModal } from './Scores';
+import { LeaderboardModal, PubScores, SignInModal } from './Scores';
 import { useCrawl } from './useCrawl';
 
 export type Pub = {
@@ -209,6 +209,7 @@ export default function PubCrawl({
   const isWide = useMediaQuery('(min-width: 48em)');
   const [aboutOpened, setAboutOpened] = useState(false);
   const [signInOpened, setSignInOpened] = useState(false);
+  const [leaderboardOpened, setLeaderboardOpened] = useState(false);
   // Live pint prices and ratings, shared between everyone's phones.
   const crawl = useCrawl();
 
@@ -228,11 +229,14 @@ export default function PubCrawl({
   return (
     <MantineProvider>
       <Flex direction="column" h="100dvh">
-        <Flex component="header" bg="red.9" c="white" px="md" py="xs" align="center" justify="space-between" gap="sm">
+        <Flex component="header" bg="red.9" c="white" px="md" py="xs" align="center" justify="space-between" gap="xs" wrap="wrap">
           <Title order={1} size="h4">
             Sam Smith Pub Crawl 2026
           </Title>
           <Group gap="sm" wrap="nowrap">
+            <Button variant="white" color="red.9" size="compact-sm" onClick={() => setLeaderboardOpened(true)}>
+              Leaderboard
+            </Button>
             <Button variant="white" color="red.9" size="compact-sm" onClick={() => setAboutOpened(true)}>
               About
             </Button>
@@ -271,6 +275,20 @@ export default function PubCrawl({
       </Flex>
 
       <SignInModal crawl={crawl} participants={participants} opened={signInOpened} onClose={() => setSignInOpened(false)} />
+
+      <LeaderboardModal
+        crawl={crawl}
+        pubs={pubs}
+        opened={leaderboardOpened}
+        onClose={() => setLeaderboardOpened(false)}
+        onSelect={(pubId) => {
+          const pub = pubs.find((candidate) => candidate.id === pubId);
+          if (!pub) return;
+          setLeaderboardOpened(false);
+          setSelected(pub);
+          setOpened(true);
+        }}
+      />
 
       <Modal opened={aboutOpened} onClose={() => setAboutOpened(false)} title={<Text fw={700} size="lg">Sam Smith Pub Crawl 2026</Text>} centered>
         <Stack gap="md">
