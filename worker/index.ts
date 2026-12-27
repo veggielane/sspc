@@ -59,6 +59,10 @@ export class Crawl extends DurableObject<Env> {
         year INTEGER NOT NULL, pub TEXT NOT NULL, person TEXT NOT NULL, halves INTEGER NOT NULL,
         PRIMARY KEY (year, pub, person)
       );
+      CREATE TABLE IF NOT EXISTS yearly_toilets (
+        year INTEGER NOT NULL, pub TEXT NOT NULL, person TEXT NOT NULL, trips INTEGER NOT NULL,
+        PRIMARY KEY (year, pub, person)
+      );
       CREATE TABLE IF NOT EXISTS yearly_settings (
         year INTEGER NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
         PRIMARY KEY (year, key)
@@ -131,13 +135,18 @@ export class Crawl extends DurableObject<Env> {
       .toArray()
       .map((row) => ({ pub: row.pub as string, person: row.person as string, halves: row.halves as number }));
 
+    const toilets = sql
+      .exec('SELECT pub, person, trips FROM yearly_toilets WHERE year = ?', year)
+      .toArray()
+      .map((row) => ({ pub: row.pub as string, person: row.person as string, trips: row.trips as number }));
+
     const schedule = { ...DEFAULT_SCHEDULE };
     for (const row of sql.exec('SELECT key, value FROM yearly_settings WHERE year = ?', year)) {
       if (row.key === 'start') schedule.start = row.value as string;
       if (row.key === 'minutesPerPub') schedule.minutesPerPub = Number(row.value);
     }
 
-    return { year, pints, ratings, visits, notes, drinks, schedule };
+    return { year, pints, ratings, visits, notes, drinks, toilets, schedule };
   }
 
   /** Checks a person's PIN, locking them out for a while after too many wrong guesses. */
@@ -229,6 +238,17 @@ export class Crawl extends DurableObject<Env> {
           sql.exec(
             'INSERT OR REPLACE INTO yearly_drinks (year, pub, person, halves) VALUES (?, ?, ?, ?)',
             year, change.pub, person, change.halves,
+          );
+        }
+        break;
+
+      case 'toilet':
+        if (change.trips === 0) {
+          sql.exec('DELETE FROM yearly_toilets WHERE year = ? AND pub = ? AND person = ?', year, change.pub, person);
+        } else {
+          sql.exec(
+            'INSERT OR REPLACE INTO yearly_toilets (year, pub, person, trips) VALUES (?, ?, ?, ?)',
+            year, change.pub, person, change.trips,
           );
         }
         break;

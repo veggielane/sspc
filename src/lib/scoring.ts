@@ -22,6 +22,9 @@ export const MAX_NOTE_LENGTH = 280;
 /** Most half pints one person can log in one pub, to catch a stuck finger. */
 export const MAX_HALVES = 20;
 
+/** Most toilet trips one person can log in one pub, to catch a stuck finger. */
+export const MAX_TOILET_TRIPS = 20;
+
 /** The plan for the day: when the first pint is, and how long to spend in each pub. */
 export type Schedule = { start: string; minutesPerPub: number };
 export const DEFAULT_SCHEDULE: Schedule = { start: '12:00', minutesPerPub: 30 };
@@ -32,6 +35,8 @@ export type Visit = { at: number; by: string };
 export type Note = { pub: string; person: string; text: string };
 /** How many half pints one person has had in one pub. */
 export type Drink = { pub: string; person: string; halves: number };
+/** How many times one person has been to the toilet in one pub. */
+export type ToiletTrips = { pub: string; person: string; trips: number };
 
 /** Everything recorded on one year's crawl; sent in full to every phone whenever it changes. */
 export type CrawlState = {
@@ -42,6 +47,7 @@ export type CrawlState = {
   visits: Record<string, Visit>;
   notes: Note[];
   drinks: Drink[];
+  toilets: ToiletTrips[];
   schedule: Schedule;
 };
 
@@ -52,6 +58,7 @@ export type Change =
   | { type: 'visit'; pub: string; visited: boolean; at: number }
   | { type: 'note'; pub: string; text: string }
   | { type: 'halves'; pub: string; halves: number }
+  | { type: 'toilet'; pub: string; trips: number }
   | { type: 'schedule'; start: string; minutesPerPub: number };
 
 /** Returns what is wrong with a change, or null if it is fine. Used by the Worker; pub ids are checked there. */
@@ -76,6 +83,10 @@ export function invalidChange(change: Change): string | null {
       return Number.isInteger(change.halves) && change.halves >= 0 && change.halves <= MAX_HALVES
         ? null
         : `Half pints are whole numbers from 0 to ${MAX_HALVES}.`;
+    case 'toilet':
+      return Number.isInteger(change.trips) && change.trips >= 0 && change.trips <= MAX_TOILET_TRIPS
+        ? null
+        : `Toilet trips are whole numbers from 0 to ${MAX_TOILET_TRIPS}.`;
     case 'schedule':
       if (typeof change.start !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(change.start)) return 'Start time must look like 12:00.';
       return Number.isInteger(change.minutesPerPub) && change.minutesPerPub >= 5 && change.minutesPerPub <= 180
@@ -120,6 +131,11 @@ export function applyChange(state: CrawlState, change: Change, person: string): 
       const drinks = (state.drinks ?? []).filter((drink) => !(drink.pub === change.pub && drink.person === person));
       if (change.halves > 0) drinks.push({ pub: change.pub, person, halves: change.halves });
       return { ...state, drinks };
+    }
+    case 'toilet': {
+      const toilets = (state.toilets ?? []).filter((entry) => !(entry.pub === change.pub && entry.person === person));
+      if (change.trips > 0) toilets.push({ pub: change.pub, person, trips: change.trips });
+      return { ...state, toilets };
     }
     case 'schedule':
       return { ...state, schedule: { start: change.start, minutesPerPub: change.minutesPerPub } };

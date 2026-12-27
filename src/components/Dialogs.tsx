@@ -161,8 +161,10 @@ function summarise(state: CrawlState, pubs: Pub[], routes: Route[], participants
     const halves = drinks.reduce((sum, drink) => sum + drink.halves, 0);
     const spentPence = drinks.reduce((sum, drink) => sum + (drink.halves * (state.pints[drink.pub]?.pence ?? 0)) / 2, 0);
     const unpriced = drinks.some((drink) => !state.pints[drink.pub]);
+    const toiletTrips = (state.toilets ?? []).filter((entry) => entry.person === person.id).reduce((sum, entry) => sum + entry.trips, 0);
     return {
       person,
+      toiletTrips,
       halves,
       spentPence,
       unpriced,
@@ -189,6 +191,7 @@ function summarise(state: CrawlState, pubs: Pub[], routes: Route[], participants
     pricedCount: priced.length,
     people,
     halves: people.reduce((sum, row) => sum + row.halves, 0),
+    toiletTrips: people.reduce((sum, row) => sum + row.toiletTrips, 0),
   };
 }
 
@@ -230,6 +233,7 @@ export function SummaryModal({
     if (summary.averagePence) lines.push(`Average pint: ${formatPrice(Math.round(summary.averagePence))}`);
     for (const row of summary.people) {
       if (row.halves) lines.push(`${row.person.name}: ${row.halves} halves (${row.halves / 2} pints), ${formatPrice(Math.round(row.spentPence))}`);
+      if (row.toiletTrips) lines.push(`${row.person.name}: ${row.toiletTrips} toilet ${row.toiletTrips === 1 ? 'trip' : 'trips'}`);
       if (row.average !== null) {
         lines.push(`${row.person.name}: average ${row.average.toFixed(1)}, favourite ${row.favourite}${row.least ? `, least favourite ${row.least}` : ''}`);
       }
@@ -326,6 +330,23 @@ export function SummaryModal({
                   + means some of those halves were in pubs with no price recorded.
                 </Text>
               )}
+            </Stack>
+          )}
+          {summary.toiletTrips > 0 && (
+            <Stack gap={4}>
+              <Text size="sm" fw={700}>
+                Toilet trips
+              </Text>
+              {summary.people.map((row) => (
+                <Flex justify="space-between" gap="md" key={row.person.id}>
+                  <Text size="sm" c="dimmed">
+                    {row.person.name}
+                  </Text>
+                  <Text size="sm" fw={600} ta="right">
+                    {row.toiletTrips}
+                  </Text>
+                </Flex>
+              ))}
             </Stack>
           )}
           {summary.people.some((row) => row.average !== null) && (

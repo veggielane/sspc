@@ -16,7 +16,7 @@ import {
   Textarea,
   UnstyledButton,
 } from '@mantine/core';
-import { CATEGORIES, DRINK, MAX_HALVES, MAX_NOTE_LENGTH, MAX_PINT_PENCE, MAX_SCORE } from '../lib/scoring';
+import { CATEGORIES, DRINK, MAX_HALVES, MAX_NOTE_LENGTH, MAX_PINT_PENCE, MAX_SCORE, MAX_TOILET_TRIPS } from '../lib/scoring';
 import { formatPrice, pubScore, type Participant } from '../lib/crawl';
 import type { Crawl } from './useCrawl';
 
@@ -243,6 +243,10 @@ export function PubScores({
   const notes = state.notes.filter((candidate) => candidate.pub === pubId);
   const myNote = notes.find((candidate) => candidate.person === session?.person)?.text ?? '';
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.name ?? id;
+  const tripsOf = (person: string) =>
+    (state.toilets ?? []).find((entry) => entry.pub === pubId && entry.person === person)?.trips ?? 0;
+  const myTrips = session ? tripsOf(session.person) : 0;
+  const setTrips = async (next: number) => setError(await crawl.change({ type: 'toilet', pub: pubId, trips: next }));
 
   const savePrice = async () => {
     const pence = Math.round(Number(price) * 100);
@@ -416,6 +420,27 @@ export function PubScores({
           </Box>
         );
       })}
+
+      <Text size="sm" fw={700} mt="xs">
+        Toilet trips
+      </Text>
+      <Text size="sm" c={participants.some((person) => tripsOf(person.id)) ? undefined : 'dimmed'}>
+        {participants
+          .map((person) => `${person.id === session?.person ? 'You' : person.name} ${tripsOf(person.id)}`)
+          .join(' · ')}
+      </Text>
+      {session && (
+        <Group gap="xs">
+          <Button color="red.9" disabled={myTrips >= MAX_TOILET_TRIPS} onClick={() => setTrips(myTrips + 1)}>
+            🚽 Toilet trip
+          </Button>
+          {myTrips > 0 && (
+            <Button variant="default" onClick={() => setTrips(myTrips - 1)}>
+              Undo
+            </Button>
+          )}
+        </Group>
+      )}
 
       <Text size="sm" fw={700} mt="xs">
         Notes
