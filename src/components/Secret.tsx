@@ -42,8 +42,10 @@ export function SecretRatings({
     }
   };
 
-  const show = (next: SecretRating[]) => {
+  /** `keepMine` leaves the form alone, so a background refresh never overwrites what is being typed. */
+  const show = (next: SecretRating[], keepMine = false) => {
     setRatings(next);
+    if (keepMine) return;
     const mine = next.find((rating) => rating.pub === pubId && rating.person === session?.person);
     setScore(mine?.score ?? 0);
     setComment(mine?.comment ?? '');
@@ -58,8 +60,19 @@ export function SecretRatings({
     void send().then((next) => {
       if (next && !cancelled) show(next);
     });
+    // Pick up the other rater's verdict while the drawer is open.
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      void send().then((next) => {
+        if (next && !cancelled) {
+          show(next, true);
+          setMessage(null);
+        }
+      });
+    }, 15000);
     return () => {
       cancelled = true;
+      clearInterval(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pubId, allowed, session?.person]);
@@ -67,7 +80,12 @@ export function SecretRatings({
   if (!allowed) return null;
 
   const target = participants.find((person) => person.id === SECRET_TARGET)?.name ?? SECRET_TARGET;
-  const others = (ratings ?? []).filter((rating) => rating.pub === pubId && rating.person !== session!.person);
+  // The other raters, whether or not they have said anything yet.
+  const others = SECRET_RATERS.filter((id) => id !== session!.person).map((id) => ({
+    id,
+    name: participants.find((person) => person.id === id)?.name ?? id,
+    rating: (ratings ?? []).find((rating) => rating.pub === pubId && rating.person === id),
+  }));
 
   const save = async () => {
     setBusy(true);
@@ -134,15 +152,28 @@ export function SecretRatings({
           </Text>
         )}
       </Group>
-      {others.map((rating) => (
-        <Text key={rating.person} size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-          <Text span fw={700}>
-            {participants.find((person) => person.id === rating.person)?.name ?? rating.person}:
-          </Text>{' '}
-          {rating.score > 0 ? `${rating.score} / ${MAX_SCORE}` : 'no score'}
-          {rating.comment && ` · ${rating.comment}`}
-        </Text>
-      ))}
+      {ratings !== null &&
+        others.map(({ id, name, rating }) => (
+          <Box key={id}>
+            <Group gap="sm">
+              <Text size="sm" fw={700}>
+                {name}
+              </Text>
+              {rating && rating.score > 0 ? (
+                <Rating value={rating.score} count={MAX_SCORE} readOnly size="sm" color="red.9" />
+              ) : (
+                <Text size="xs" c="dimmed">
+                  {rating ? 'No score' : `Hasn't rated ${target} here yet`}
+                </Text>
+              )}
+            </Group>
+            {rating?.comment && (
+              <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                {rating.comment}
+              </Text>
+            )}
+          </Box>
+        ))}
     </Stack>
   );
 }
