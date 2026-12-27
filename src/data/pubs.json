@@ -179,29 +179,6 @@
     }
   },
   {
-    "id": "bricklayers-arms",
-    "name": "The Bricklayers Arms",
-    "address": "31 Gresse St, London W1T 1QS",
-    "lat": 51.5177954,
-    "lng": -0.1333544,
-    "hours": {
-      "mon": "closed",
-      "tue": "closed",
-      "wed": "17:00-23:00",
-      "thu": "17:00-23:00",
-      "fri": "17:00-23:00",
-      "sat": "15:00-23:00",
-      "sun": "12:00-20:30"
-    },
-    "note": "Reopened after its 2024 closure on reduced hours. These hours are from a July 2025 listing and couldn't be confirmed - check before going.",
-    "photo": {
-      "src": "/pubs/bricklayers-arms.jpg",
-      "credit": "Ewan Munro",
-      "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Bricklayers_Arms,_Fitzrovia,_W1_10_August_2025.jpg"
-    }
-  },
-  {
     "id": "fitzroy-tavern",
     "name": "The Fitzroy Tavern",
     "address": "16 Charlotte St, London W1T 2LY",
@@ -221,30 +198,6 @@
       "credit": "Ewan-M",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Fitzroy_Tavern,_Fitzrovia,_W1.jpg"
-    }
-  },
-  {
-    "id": "blue-posts",
-    "name": "The Blue Posts",
-    "address": "81 Newman St, London W1T 3ET",
-    "lat": 51.5170168,
-    "lng": -0.135393,
-    "status": "unknown",
-    "hours": {
-      "mon": "12:00-23:00",
-      "tue": "12:00-23:00",
-      "wed": "12:00-23:00",
-      "thu": "12:00-23:00",
-      "fri": "12:00-23:00",
-      "sat": "12:00-23:00",
-      "sun": "12:00-22:30"
-    },
-    "note": "Probably open, but the latest evidence found is from January 2026. Sunday opening is unconfirmed - one source says closed.",
-    "photo": {
-      "src": "/pubs/blue-posts.jpg",
-      "credit": "Ewan-M",
-      "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Blue_Posts,_Fitzrovia,_W1_-_2025-09-09.jpg"
     }
   },
   {
