@@ -156,8 +156,8 @@ export default function PubCrawl({
                 <Menu.Item onClick={() => setDialog('leaderboard')}>Leaderboard</Menu.Item>
                 <Menu.Item onClick={() => setDialog('summary')}>Summary</Menu.Item>
                 <Menu.Item onClick={() => setDialog('compare')}>Compare years</Menu.Item>
-                <Menu.Item component="a" href="/crawl.kml" download="sam-smith-pub-crawl-2026.kml">
-                  Download KML
+                <Menu.Item component="a" href="/crawl.gpx" download="sam-smith-pub-crawl-2026.gpx">
+                  Download GPX
                 </Menu.Item>
                 <Menu.Item onClick={() => setDialog('about')}>About</Menu.Item>
                 {!guest && (
