@@ -25,6 +25,14 @@ export const MAX_HALVES = 20;
 /** Most toilet trips one person can log in one pub, to catch a stuck finger. */
 export const MAX_TOILET_TRIPS = 20;
 
+/**
+ * The secret side-vote: the raters score the target in each pub and can leave a comment.
+ * Only the raters can read or write these (POST /api/secret); they are never part of CrawlState.
+ */
+export const SECRET_TARGET = 'pete';
+export const SECRET_RATERS: readonly string[] = ['chris', 'roberto'];
+export type SecretRating = { pub: string; person: string; score: number; comment: string };
+
 /** The plan for the day: when the first pint is, and how long to spend in each pub. */
 export type Schedule = { start: string; minutesPerPub: number };
 export const DEFAULT_SCHEDULE: Schedule = { start: '12:00', minutesPerPub: 30 };

@@ -18,6 +18,7 @@ import {
 } from '@mantine/core';
 import { CATEGORIES, DRINK, MAX_HALVES, MAX_NOTE_LENGTH, MAX_PINT_PENCE, MAX_SCORE, MAX_TOILET_TRIPS } from '../lib/scoring';
 import { formatPrice, pubScore, type Participant } from '../lib/crawl';
+import { SecretRatings } from './Secret';
 import type { Crawl } from './useCrawl';
 
 /** Pick your name and enter the PIN; or sign out if already signed in. */
@@ -496,6 +497,8 @@ export function PubScores({
           </Group>
         </Stack>
       )}
+
+      <SecretRatings pubId={pubId} session={session} participants={participants} />
 
       {error && (
         <Alert color="red" withCloseButton onClose={() => setError(null)}>

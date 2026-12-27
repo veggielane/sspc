@@ -15,10 +15,14 @@ import pubs from '../src/data/pubs.json';
 import participants from '../src/data/participants.json';
 import {
   DEFAULT_SCHEDULE,
+  MAX_NOTE_LENGTH,
+  MAX_SCORE,
+  SECRET_RATERS,
   invalidChange,
   type CategoryId,
   type Change,
   type CrawlState,
+  type SecretRating,
 } from '../src/lib/scoring';
 
 interface Env {
@@ -61,6 +65,10 @@ export class Crawl extends DurableObject<Env> {
       );
       CREATE TABLE IF NOT EXISTS yearly_toilets (
         year INTEGER NOT NULL, pub TEXT NOT NULL, person TEXT NOT NULL, trips INTEGER NOT NULL,
+        PRIMARY KEY (year, pub, person)
+      );
+      CREATE TABLE IF NOT EXISTS yearly_secret_ratings (
+        year INTEGER NOT NULL, pub TEXT NOT NULL, person TEXT NOT NULL, score INTEGER NOT NULL, comment TEXT NOT NULL,
         PRIMARY KEY (year, pub, person)
       );
       CREATE TABLE IF NOT EXISTS yearly_settings (
@@ -264,6 +272,29 @@ export class Crawl extends DurableObject<Env> {
     return this.broadcast();
   }
 
+  /** The secret ratings for a year. Never broadcast: the Worker only hands them to the raters. */
+  secretRatings(year = currentYear()): SecretRating[] {
+    return this.ctx.storage.sql
+      .exec('SELECT pub, person, score, comment FROM yearly_secret_ratings WHERE year = ?', year)
+      .toArray()
+      .map((row) => ({ pub: row.pub as string, person: row.person as string, score: row.score as number, comment: row.comment as string }));
+  }
+
+  /** Saves one rater's secret score (0 for none) and comment for a pub; clearing both removes it. */
+  setSecretRating(person: string, pub: string, score: number, comment: string): SecretRating[] {
+    const sql = this.ctx.storage.sql;
+    const year = currentYear();
+    if (score === 0 && !comment) {
+      sql.exec('DELETE FROM yearly_secret_ratings WHERE year = ? AND pub = ? AND person = ?', year, pub, person);
+    } else {
+      sql.exec(
+        'INSERT OR REPLACE INTO yearly_secret_ratings (year, pub, person, score, comment) VALUES (?, ?, ?, ?, ?)',
+        year, pub, person, score, comment,
+      );
+    }
+    return this.secretRatings(year);
+  }
+
   private broadcast(): CrawlState {
     const state = this.state();
     const message = JSON.stringify(state);
@@ -353,6 +384,17 @@ export default {
       if (problem) return error(400, problem);
       if (change.type !== 'schedule' && !PUB_IDS.has(change.pub)) return error(400, 'Unknown pub.');
       return json(await crawl.change(person, change));
+    }
+
+    // The secret side-vote: read (and optionally set) by the raters only.
+    if (route === 'POST /api/secret') {
+      if (!SECRET_RATERS.includes(person)) return error(403, 'Not for you.');
+      if (body.set === undefined) return json({ ratings: await crawl.secretRatings() });
+      const { pub, score, comment } = (body.set ?? {}) as Record<string, unknown>;
+      if (typeof pub !== 'string' || !PUB_IDS.has(pub)) return error(400, 'Unknown pub.');
+      if (!Number.isInteger(score) || (score as number) < 0 || (score as number) > MAX_SCORE) return error(400, 'Bad score.');
+      if (typeof comment !== 'string' || comment.length > MAX_NOTE_LENGTH) return error(400, 'Comment is too long.');
+      return json({ ratings: await crawl.setSecretRating(person, pub, score as number, comment.trim()) });
     }
 
     return error(404, 'Not found.');
