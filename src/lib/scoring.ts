@@ -33,6 +33,9 @@ export const SECRET_TARGET = 'pete';
 export const SECRET_RATERS: readonly string[] = ['chris', 'roberto'];
 export type SecretRating = { pub: string; person: string; score: number; comment: string };
 
+/** People who can log half pints and toilet trips on behalf of the others (the `for` field of a change). */
+export const CAN_RECORD_FOR_OTHERS: readonly string[] = ['chris'];
+
 /** The plan for the day: when the first pint is, and how long to spend in each pub. */
 export type Schedule = { start: string; minutesPerPub: number };
 export const DEFAULT_SCHEDULE: Schedule = { start: '12:00', minutesPerPub: 30 };
@@ -65,8 +68,8 @@ export type Change =
   | { type: 'rating'; pub: string; category: CategoryId; score: number }
   | { type: 'visit'; pub: string; visited: boolean; at: number }
   | { type: 'note'; pub: string; text: string }
-  | { type: 'halves'; pub: string; halves: number }
-  | { type: 'toilet'; pub: string; trips: number }
+  | { type: 'halves'; pub: string; halves: number; for?: string }
+  | { type: 'toilet'; pub: string; trips: number; for?: string }
   | { type: 'schedule'; start: string; minutesPerPub: number };
 
 /** Returns what is wrong with a change, or null if it is fine. Used by the Worker; pub ids are checked there. */
@@ -136,13 +139,15 @@ export function applyChange(state: CrawlState, change: Change, person: string): 
       return { ...state, notes };
     }
     case 'halves': {
-      const drinks = (state.drinks ?? []).filter((drink) => !(drink.pub === change.pub && drink.person === person));
-      if (change.halves > 0) drinks.push({ pub: change.pub, person, halves: change.halves });
+      const who = change.for ?? person;
+      const drinks = (state.drinks ?? []).filter((drink) => !(drink.pub === change.pub && drink.person === who));
+      if (change.halves > 0) drinks.push({ pub: change.pub, person: who, halves: change.halves });
       return { ...state, drinks };
     }
     case 'toilet': {
-      const toilets = (state.toilets ?? []).filter((entry) => !(entry.pub === change.pub && entry.person === person));
-      if (change.trips > 0) toilets.push({ pub: change.pub, person, trips: change.trips });
+      const who = change.for ?? person;
+      const toilets = (state.toilets ?? []).filter((entry) => !(entry.pub === change.pub && entry.person === who));
+      if (change.trips > 0) toilets.push({ pub: change.pub, person: who, trips: change.trips });
       return { ...state, toilets };
     }
     case 'schedule':

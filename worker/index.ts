@@ -14,6 +14,7 @@ import { DurableObject } from 'cloudflare:workers';
 import pubs from '../src/data/pubs.json';
 import participants from '../src/data/participants.json';
 import {
+  CAN_RECORD_FOR_OTHERS,
   DEFAULT_SCHEDULE,
   MAX_NOTE_LENGTH,
   MAX_SCORE,
@@ -241,22 +242,22 @@ export class Crawl extends DurableObject<Env> {
 
       case 'halves':
         if (change.halves === 0) {
-          sql.exec('DELETE FROM yearly_drinks WHERE year = ? AND pub = ? AND person = ?', year, change.pub, person);
+          sql.exec('DELETE FROM yearly_drinks WHERE year = ? AND pub = ? AND person = ?', year, change.pub, change.for ?? person);
         } else {
           sql.exec(
             'INSERT OR REPLACE INTO yearly_drinks (year, pub, person, halves) VALUES (?, ?, ?, ?)',
-            year, change.pub, person, change.halves,
+            year, change.pub, change.for ?? person, change.halves,
           );
         }
         break;
 
       case 'toilet':
         if (change.trips === 0) {
-          sql.exec('DELETE FROM yearly_toilets WHERE year = ? AND pub = ? AND person = ?', year, change.pub, person);
+          sql.exec('DELETE FROM yearly_toilets WHERE year = ? AND pub = ? AND person = ?', year, change.pub, change.for ?? person);
         } else {
           sql.exec(
             'INSERT OR REPLACE INTO yearly_toilets (year, pub, person, trips) VALUES (?, ?, ?, ?)',
-            year, change.pub, person, change.trips,
+            year, change.pub, change.for ?? person, change.trips,
           );
         }
         break;
@@ -383,6 +384,13 @@ export default {
       const problem = invalidChange(change);
       if (problem) return error(400, problem);
       if (change.type !== 'schedule' && !PUB_IDS.has(change.pub)) return error(400, 'Unknown pub.');
+      // Half pints and toilet trips can be logged for someone else, but only by those allowed to.
+      const onBehalfOf = (change as { for?: unknown }).for;
+      if (onBehalfOf !== undefined) {
+        if (change.type !== 'halves' && change.type !== 'toilet') return error(400, 'Unknown change.');
+        if (typeof onBehalfOf !== 'string' || !PERSON_IDS.has(onBehalfOf)) return error(400, 'Unknown person.');
+        if (onBehalfOf !== person && !CAN_RECORD_FOR_OTHERS.includes(person)) return error(403, 'You can only record your own.');
+      }
       return json(await crawl.change(person, change));
     }
 

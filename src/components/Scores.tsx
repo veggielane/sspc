@@ -16,7 +16,7 @@ import {
   Textarea,
   UnstyledButton,
 } from '@mantine/core';
-import { CATEGORIES, DRINK, MAX_HALVES, MAX_NOTE_LENGTH, MAX_PINT_PENCE, MAX_SCORE, MAX_TOILET_TRIPS } from '../lib/scoring';
+import { CAN_RECORD_FOR_OTHERS, CATEGORIES, DRINK, MAX_HALVES, MAX_NOTE_LENGTH, MAX_PINT_PENCE, MAX_SCORE, MAX_TOILET_TRIPS } from '../lib/scoring';
 import { formatPrice, pubScore, type Participant } from '../lib/crawl';
 import { SecretRatings } from './Secret';
 import type { Crawl } from './useCrawl';
@@ -244,10 +244,13 @@ export function PubScores({
   const notes = state.notes.filter((candidate) => candidate.pub === pubId);
   const myNote = notes.find((candidate) => candidate.person === session?.person)?.text ?? '';
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.name ?? id;
+  /** Some people can log half pints and toilet trips for everyone. */
+  const forOthers = !!session && CAN_RECORD_FOR_OTHERS.includes(session.person);
   const tripsOf = (person: string) =>
     (state.toilets ?? []).find((entry) => entry.pub === pubId && entry.person === person)?.trips ?? 0;
   const myTrips = session ? tripsOf(session.person) : 0;
-  const setTrips = async (next: number) => setError(await crawl.change({ type: 'toilet', pub: pubId, trips: next }));
+  const setTrips = async (next: number, who?: string) =>
+    setError(await crawl.change({ type: 'toilet', pub: pubId, trips: next, ...(who && who !== session?.person ? { for: who } : {}) }));
 
   const savePrice = async () => {
     const pence = Math.round(Number(price) * 100);
@@ -330,22 +333,24 @@ export function PubScores({
       {participants.map((person) => {
         const mine = person.id === session?.person;
         const halves = (state.drinks ?? []).find((drink) => drink.pub === pubId && drink.person === person.id)?.halves ?? 0;
-        const set = async (next: number) => setError(await crawl.change({ type: 'halves', pub: pubId, halves: next }));
+        const editable = mine || forOthers;
+        const set = async (next: number) =>
+          setError(await crawl.change({ type: 'halves', pub: pubId, halves: next, ...(mine ? {} : { for: person.id }) }));
         return (
-          <Flex key={person.id} align="center" gap="sm" mih={mine ? 40 : 24}>
+          <Flex key={person.id} align="center" gap="sm" mih={editable ? 40 : 24}>
             <Text size="sm" w={72} fw={mine ? 700 : 400} c={mine ? undefined : 'dimmed'}>
               {mine ? 'You' : person.name}
             </Text>
-            {mine && (
-              <ActionIcon variant="default" size="lg" radius="xl" aria-label="One fewer half pint" disabled={halves === 0} onClick={() => set(halves - 1)}>
+            {editable && (
+              <ActionIcon variant="default" size="lg" radius="xl" aria-label={`One fewer half pint for ${person.name}`} disabled={halves === 0} onClick={() => set(halves - 1)}>
                 −
               </ActionIcon>
             )}
-            <Text size={mine ? 'lg' : 'sm'} fw={700} miw={mine ? 28 : undefined} ta="center" c={halves ? undefined : 'dimmed'}>
+            <Text size={editable ? 'lg' : 'sm'} fw={700} miw={editable ? 28 : undefined} ta="center" c={halves ? undefined : 'dimmed'}>
               {halves}
             </Text>
-            {mine && (
-              <ActionIcon variant="filled" color="red.9" size="lg" radius="xl" aria-label="One more half pint" disabled={halves >= MAX_HALVES} onClick={() => set(halves + 1)}>
+            {editable && (
+              <ActionIcon variant="filled" color="red.9" size="lg" radius="xl" aria-label={`One more half pint for ${person.name}`} disabled={halves >= MAX_HALVES} onClick={() => set(halves + 1)}>
                 +
               </ActionIcon>
             )}
@@ -425,15 +430,39 @@ export function PubScores({
       <Text size="sm" fw={700} mt="xs">
         Toilet trips
       </Text>
-      <Text size="sm" c={participants.some((person) => tripsOf(person.id)) ? undefined : 'dimmed'}>
-        {participants
-          .map((person) => `${person.id === session?.person ? 'You' : person.name} ${tripsOf(person.id)}`)
-          .join(' · ')}
-      </Text>
+      {forOthers ? (
+        participants
+          .filter((person) => person.id !== session?.person)
+          .map((person) => {
+            const trips = tripsOf(person.id);
+            return (
+              <Flex key={person.id} align="center" gap="sm" mih={40}>
+                <Text size="sm" w={72} c="dimmed">
+                  {person.name}
+                </Text>
+                <ActionIcon variant="default" size="lg" radius="xl" aria-label={`One fewer toilet trip for ${person.name}`} disabled={trips === 0} onClick={() => setTrips(trips - 1, person.id)}>
+                  −
+                </ActionIcon>
+                <Text size="lg" fw={700} miw={28} ta="center" c={trips ? undefined : 'dimmed'}>
+                  {trips}
+                </Text>
+                <ActionIcon variant="filled" color="red.9" size="lg" radius="xl" aria-label={`One more toilet trip for ${person.name}`} disabled={trips >= MAX_TOILET_TRIPS} onClick={() => setTrips(trips + 1, person.id)}>
+                  +
+                </ActionIcon>
+              </Flex>
+            );
+          })
+      ) : (
+        <Text size="sm" c={participants.some((person) => tripsOf(person.id)) ? undefined : 'dimmed'}>
+          {participants
+            .map((person) => `${person.id === session?.person ? 'You' : person.name} ${tripsOf(person.id)}`)
+            .join(' · ')}
+        </Text>
+      )}
       {session && (
         <Group gap="xs">
           <Button color="red.9" disabled={myTrips >= MAX_TOILET_TRIPS} onClick={() => setTrips(myTrips + 1)}>
-            🚽 Toilet trip
+            🚽 Toilet trip{forOthers ? ` (you: ${myTrips})` : ''}
           </Button>
           {myTrips > 0 && (
             <Button variant="default" onClick={() => setTrips(myTrips - 1)}>
